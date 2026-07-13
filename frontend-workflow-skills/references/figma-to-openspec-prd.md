@@ -1,8 +1,3 @@
----
-name: figma-to-openspec-prd
-description: 从 Figma 设计原型读取并分析需求，生成/更新结构化的 OpenSpec 需求规范（PRD）文档，并自动拆解为 capability（specs）与 tasks（任务清单）。当用户要求“从 Figma 生成 PRD / Figma 转 OpenSpec / 生成需求规格 / 生成 OpenSpec 文档 / 更新 OpenSpec 文档 / 需求拆解为 specs 与 tasks / 写 OpenSpec 提案 / 把设计稿转成需求文档”时使用此 skill。
----
-
 # Figma 原型 → OpenSpec 需求规范（PRD）
 
 此 skill 把产品提供的 Figma 设计原型转化为结构化、可追溯、可协作更新的 OpenSpec 规范文档，并按交付模块自动拆解为 capability（specs）与 tasks。它处于前端工作流的“需求理解 → 规范产出”上游阶段，产出物供后续 `figma-design-constraint`（像素级还原）与 `frontend-engineering-standards`（工程实现）衔接。
