@@ -19,7 +19,7 @@ frontend-workflow-skills/
 ├── README.md                        # 能力索引与安装说明
 └── references/
     ├── figma-design-constraint.md   # ① Figma 像素级还原约束
-    ├── figma-to-openspec-prd.md     # ② Figma → OpenSpec PRD
+    ├── prototype-to-openspec-prd.md     # ② 原型（Figma / .md）→ OpenSpec PRD
     ├── frontend-engineering-standards.md  # ③ 前端工程通用规范
     └── testing.md                   # ④ 测试能力（占位，待扩展）
 ```
@@ -31,7 +31,7 @@ frontend-workflow-skills/
 | 分支 | 触发关键词示例 | 对应 reference | 产物 |
 |------|---------------|----------------|------|
 | Figma 还原 | "按前端工作流还原这个 Figma"、"设计稿转代码"、"高保真还原"、"切图" | `figma-design-constraint.md` | 静态页面/组件代码 |
-| Figma → PRD | "根据 Figma 生成 PRD"、"Figma 转 OpenSpec"、"需求拆解为 specs/tasks" | `figma-to-openspec-prd.md` | OpenSpec 规范文档 |
+| 原型 → PRD | "根据 Figma 生成 PRD"、"Figma 转 OpenSpec"、"根据 .md 需求文档生成 PRD"、"把 .md 需求文档规范化为 OpenSpec"、"需求拆解为 specs/tasks" | `prototype-to-openspec-prd.md` | OpenSpec 规范文档 |
 | 工程规范 | "按前端工程规范实现"、"集成 API"、"状态管理"、"前端安全/性能" | `frontend-engineering-standards.md` | 业务代码 |
 | 测试（待扩展） | "写单测/组件测试/E2E" | `testing.md` | 暂为骨架，未定稿 |
 
@@ -103,7 +103,12 @@ Skill 的默认示例多为 **Vue3 + TypeScript**，与本项目的实际栈不�
 配套要求：Design Token（CSS 变量，禁止硬编码色值/字号/间距）、Figma 节点→HTML 语义标签映射、精确测量（px 默认，小数取舍规则）、a11y 最小约束、与 ElementUI 共存策略（Figma 优先 + 最小覆盖）。
 完成须过**第十章 QA Checklist**（布局/颜色/字体/资源/内容/交互/可访问性/代码质量）。
 
-### 5.2 Figma → PRD（`figma-to-openspec-prd.md`）
+### 5.2 原型 → PRD（`prototype-to-openspec-prd.md`）
+
+输入源支持 **Figma 原型** 与 **`.md` 格式原型需求文档** 两种：
+- **Figma 原型**：走 2.2 节（MCP/链接/截图读取）。
+- **`.md` 原型需求文档**：走 2.3 节——用 Read 读取 `.md` 文件后，把 Markdown 的标题层级（模块/页面）、字段表格、有序列表（业务流程）、引用块（约束/边界）映射为 OpenSpec 的 capability / Requirement / Scenario（见 2.3.2 映射表）；文档缺失字段表或流程歧义时**停止询问**，不替用户补。
+- 若同时提供两者，以 `.md` 文本为规范骨架与字段/流程权威，Figma 补视觉与交互细节。
 - 先检查 OpenSpec 是否可用（`openspec --version`）；本项目目前**无 `openspec/` 目录**，若要用需先 `openspec init`（Skill 不会自动安装，会请用户确认）。
 - `spec.md` 写法：一级标题 `# <capability> Specification`，每条 `### Requirement:` 用 **SHALL**，每个 Requirement 至少 1 个 `#### Scenario:`（GIVEN/WHEN/THEN）。
 - 变更用 `+`/`-` delta 增量，不整篇重写主 specs。

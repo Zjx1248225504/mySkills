@@ -1,6 +1,6 @@
 # frontend-workflow-skills
 
-前端开发工作流**单一 Skill**。将原先分散的 4 个 skill（Figma 还原约束、Figma→OpenSpec PRD、前端工程规范、测试占位）合并为一个可一次安装的 skill：路由逻辑集中在 `SKILL.md`，领域规则拆到 `references/` 子文件，按运行时需求读取，兼顾「一次安装」与「上下文不臃肿」。
+前端开发工作流**单一 Skill**。将原先分散的 4 个 skill（Figma 还原约束、原型→OpenSpec PRD、前端工程规范、测试占位）合并为一个可一次安装的 skill：路由逻辑集中在 `SKILL.md`，领域规则拆到 `references/` 子文件，按运行时需求读取，兼顾「一次安装」与「上下文不臃肿」。
 
 ## 目录结构
 
@@ -9,7 +9,7 @@ frontend-workflow-skills/            # 单一 skill 目录（= 安装单元）
 ├── SKILL.md                         # 路由层：触发描述 + 意图解读 + 阶段调度 + 章节指针（轻量）
 ├── references/                      # 领域规则正文（按需 Read，非自动注入）
 │   ├── figma-design-constraint.md   # Figma 像素级还原约束
-│   ├── figma-to-openspec-prd.md     # Figma 原型 → OpenSpec PRD
+│   ├── prototype-to-openspec-prd.md # 原型（Figma / .md）→ OpenSpec PRD
 │   ├── frontend-engineering-standards.md  # 前端工程通用规范
 │   └── testing.md                   # 测试能力（占位，待扩展）
 └── README.md                        # 本文件
@@ -20,7 +20,7 @@ frontend-workflow-skills/            # 单一 skill 目录（= 安装单元）
 | 分支 | 对应 reference | 说明 |
 |------|----------------|------|
 | Figma 还原 | `references/figma-design-constraint.md` | 像素级还原、Design Token、节点映射、a11y、资源导出、技术栈/项目类型适配、QA Checklist |
-| Figma→PRD | `references/figma-to-openspec-prd.md` | 设计原型 → OpenSpec 需求规范（specs / proposal / design / tasks）与拆解策略 |
+| 原型→PRD | `references/prototype-to-openspec-prd.md` | 设计原型（Figma 或 .md 需求文档）→ OpenSpec 需求规范（specs / proposal / design / tasks）与拆解策略 |
 | 工程规范 | `references/frontend-engineering-standards.md` | 类型安全、API 集成、状态管理、安全约束、性能优化、注释文档、AI 不确定时处理 |
 | 测试（待扩展） | `references/testing.md` | 单元 / 组件 / E2E / 视觉回归 骨架占位 |
 
@@ -36,7 +36,7 @@ Figma 设计稿
   ▼ ② 生成静态页面  · figma-design-constraint + frontend-engineering-standards
   ▼ ③ 检查 Agent（只读）跑 QA Checklist        · 偏差报告结构化，单环节最多回流 3 次
   ▼ ④ 人工验收 + 微调还原度                    【确认 Gate·人工】
-  ▼ ⑤ 生成 OpenSpec PRD                       · figma-to-openspec-prd（+ Swagger 补齐 API）
+  ▼ ⑤ 生成 OpenSpec PRD                       · prototype-to-openspec-prd（+ Swagger 补齐 API）
   ▼ ⑥ 检查 Agent 跑第八章质量清单             【检查】最多 3 次回流
   ▼ ⑦ 人工确认需求                            【确认 Gate·人工】
   ▼ ⑧ 设计桥梁：组件树 / 状态 / 数据流草案     · frontend-engineering-standards

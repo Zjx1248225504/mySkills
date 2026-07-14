@@ -22,6 +22,6 @@
 
 - 与 `references/figma-design-constraint.md`：视觉回归测试是"像素级还原"的自动化守门员。
 - 与 `references/frontend-engineering-standards.md`：单元测试 / 组件测试覆盖其"类型安全 / API 集成 / 状态管理"等工程约束。
-- 与 `references/figma-to-openspec-prd.md`：E2E 测试可映射其 `tasks.md` 中的 Requirement/Scenario 为可执行用例。
+- 与 `references/prototype-to-openspec-prd.md`：E2E 测试可映射其 `tasks.md` 中的 Requirement/Scenario 为可执行用例。
 
 > ⚠️ 待扩展：本文件目前仅提供骨架，正式规则确定后再补全各章节的写法规范、示例代码与 QA Checklist。

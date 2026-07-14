@@ -17,6 +17,7 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 
 - **Figma 还原类**：Figma 还原 / UI 还原 / 高保真还原 / 设计稿转代码 / Figma to Code / 切图
 - **Figma→PRD 类**：从 Figma 生成 PRD / Figma 转 OpenSpec / 生成需求规格 / 写 OpenSpec 提案 / 需求拆解为 specs 与 tasks
+- **原型文档→PRD 类**：根据 `.md` 格式原型需求文档 / PRD 草稿生成 OpenSpec 规范 / 把 .md 需求文档规范化为 OpenSpec / 需求拆解为 specs 与 tasks
 - **工程规范类**：编写/重构前端代码、集成 API、状态管理、前端安全、性能优化、代码注释、AI 不确定时处理
 - **测试类**：写单元测试 / 组件测试 / E2E / 视觉回归（见 `references/testing.md`，待扩展）
 - **端到端类**：从 Figma 生成完整页面（含业务逻辑）、按前端工作流开发、端到端还原设计稿并实现业务绑定
@@ -50,8 +51,8 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 | ② 生成静态页面 | `references/figma-design-constraint.md` + `references/frontend-engineering-standards.md` | Figma 设计稿 | 静态页面代码 |
 | ③ 检查 | `references/figma-design-constraint.md`（第十章 QA Checklist） | 静态页面代码 | 偏差报告 |
 | ④ 确认 | 人工 | 偏差报告 + 页面 | 验收结论 |
-| ⑤ 生成 PRD | `references/figma-to-openspec-prd.md` | Figma 原型 + Swagger JSON | OpenSpec specs / proposal / tasks |
-| ⑥ 检查 | `references/figma-to-openspec-prd.md`（第八章清单） | PRD 文档 | 偏差报告 |
+| ⑤ 生成 PRD | `references/prototype-to-openspec-prd.md` | 原型（Figma / .md）+ Swagger JSON | OpenSpec specs / proposal / tasks |
+| ⑥ 检查 | `references/prototype-to-openspec-prd.md`（第八章清单） | PRD 文档 | 偏差报告 |
 | ⑦ 确认 | 人工 | PRD | 需求确认 |
 | ⑧ 设计桥梁 | `references/frontend-engineering-standards.md` | PRD tasks.md | 组件树 / 状态 / 数据流草案 |
 | ⑨ 生成业务逻辑 | `references/frontend-engineering-standards.md` | 设计草案 + 静态页面 | 业务逻辑代码 |
@@ -114,8 +115,8 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 
 - **3.1 Figma 还原约束** → `references/figma-design-constraint.md`
   - 核心规则 / Design Token / 节点映射 / 精确测量 / a11y / 代码组织 / 资源导出 / 组件库共存 / Dev Mode / QA Checklist / 边界情况 / 技术栈与项目类型适配 / 工作流 / 错误示例
-- **3.2 Figma → OpenSpec PRD** → `references/figma-to-openspec-prd.md`
-  - 工作流总览 / 需求读取分析 / OpenSpec 环境检查 / 文档结构写法 / PRD 生成 / 变更更新 / 拆解策略 / 质量校验清单 / 协作关系 / 边界与不确定处理
+- **3.2 原型（Figma / .md）→ OpenSpec PRD** → `references/prototype-to-openspec-prd.md`
+  - 输入源判定（Figma 或 .md）/ Figma 读取 / .md 原型文档读取与结构映射 / 需求分析要素 / OpenSpec 环境检查 / 文档结构写法 / PRD 生成 / 变更更新 / 拆解策略 / 质量校验清单 / 协作关系 / 边界与不确定处理
 - **3.3 前端工程通用规范** → `references/frontend-engineering-standards.md`
   - 类型安全 / API 集成 / 状态管理 / 安全约束 / 性能优化 / 注释文档 / AI 不确定时处理协议
 - **3.4 测试能力（待扩展）** → `references/testing.md`
