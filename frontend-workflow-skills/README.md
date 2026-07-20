@@ -12,7 +12,13 @@ frontend-workflow-skills/            # 单一 skill 目录（= 安装单元）
 │   ├── prototype-to-openspec-prd.md # 原型（Figma / .md）→ OpenSpec PRD
 │   ├── frontend-engineering-standards.md  # 前端工程通用规范
 │   ├── api-definition-generation.md # Swagger/OpenAPI → 前端接口定义自动生成
-│   └── testing.md                   # 测试能力（占位，待扩展）
+│   ├── testing.md                   # 测试能力（占位，待扩展）
+│   ├── tapd-bugfix-workflow.md      # TAPD 缺陷修复 5 阶段核心流程（独立分支）
+│   ├── tapd-tool-params.md          # TAPD MCP 工具参数速查
+│   ├── tapd-grouping-rules.md       # 缺陷分组判定规则
+│   └── tapd-plan-template.md        # 活文档修复计划模板
+├── scripts/                         # 辅助脚本
+│   └── extract_workspace_id.py      # 从 TAPD 实体 ID 提取 workspace_id
 └── README.md                        # 本文件
 ```
 
@@ -25,6 +31,7 @@ frontend-workflow-skills/            # 单一 skill 目录（= 安装单元）
 | 工程规范 | `references/frontend-engineering-standards.md` | 类型安全、API 集成、状态管理、安全约束、性能优化、注释文档、AI 不确定时处理 |
 | 接口定义生成 | `references/api-definition-generation.md` | Swagger/open.json → 前端接口定义（函数+类型+JSDoc），自动探测项目既有接口模式并按其风格生成 |
 | 测试（待扩展） | `references/testing.md` | 单元 / 组件 / E2E / 视觉回归 骨架占位 |
+| 缺陷修复（独立分支） | `references/tapd-bugfix-workflow.md` | TAPD 缺陷修复全流程：提取 workspace_id → 读筛选缺陷 → 生成活文档计划 → 执行修复/发评论 → 验证后更新状态；前端代码修复复用工程规范 |
 
 > 各 `references/*.md` 仍可独立 `Read` 使用，不经过 `SKILL.md` 路由。
 
