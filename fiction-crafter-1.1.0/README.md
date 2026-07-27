@@ -1,0 +1,147 @@
+# novel-generator
+
+**爽文小说生成器** — 一个 [Agent Skill](https://agentskills.io)，让 AI 代理根据用户提供的方向自动生成章节制爽文小说。
+
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io)
+[![ClawdHub](https://img.shields.io/badge/ClawdHub-published-green)](https://github.com/kimo/novel-generator)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+## 功能特性
+
+- **智能提示词生成** — 用户只需提供一句话方向（如"都市修仙爽文"），自动补全为完整的创作提示词
+- **分章节生成** — 逐章创作，每章 2000-3000 字，章章有爽点，层层递进
+- **记忆系统** — 通过 `.learnings/` 记录角色、地点、情节，确保前后一致不穿帮
+- **关键情节图解** — 自动生成人物关系图、势力分布图、等级体系图（Mermaid 格式）
+- **失败记录** — 生成问题自动记录，持续优化创作质量
+- **多题材支持** — 都市、修仙、玄幻、重生、系统流、末世等
+
+## 快速开始
+
+### 安装
+
+**通过 ClawdHub（推荐）：**
+
+```bash
+clawdhub install novel-generator
+```
+
+**手动安装：**
+
+```bash
+git clone https://github.com/kimo/novel-generator.git ~/.openclaw/skills/novel-generator
+```
+
+**Cursor / Claude Code：**
+
+将 `novel-generator/` 目录放入项目根目录的 `skills/` 文件夹中即可。
+
+### 使用
+
+1. 告诉 AI 你想写什么类型的小说：
+
+   > "帮我写一个废柴少年获得炼丹系统后逆袭的修仙爽文"
+
+2. AI 自动完善提示词，生成大纲，请你确认
+
+3. 确认后逐章生成，每章输出为独立 md 文件
+
+4. 角色、地点、情节自动记录，确保故事连贯
+
+### 初始化新小说
+
+记忆与章节默认创建在**当前所在的小说项目目录**（即运行命令时的工作目录）。最简便的方式是让 AI 代理直接在你的小说项目根目录创建 `output/` 与 `.learnings/`；也可使用可选脚本：
+
+```bash
+# 在当前目录初始化（默认项目根目录 = 当前目录）
+./scripts/init-novel.sh 我的小说名
+
+# 指定项目目录
+./scripts/init-novel.sh 我的小说名 --project /path/to/my-novel
+
+# 清空旧数据后重新开始
+./scripts/init-novel.sh 我的小说名 --clean
+```
+
+> Windows 用户：脚本为 bash 编写，请用 Git Bash / WSL / MSYS2 运行，或直接让 AI 代理初始化。
+
+## 目录结构
+
+```
+novel-generator/                    # 技能目录（只读资产，随技能分发，不要写入小说数据）
+├── SKILL.md                    # 主文件：完整工作流和创作规范
+├── assets/
+│   ├── PROMPT-TEMPLATE.md      # 提示词生成模板
+│   ├── CHAPTER-TEMPLATE.md     # 章节生成模板
+│   └── LEARNINGS-TEMPLATE.md   # 记忆文件模板
+├── references/
+│   ├── prompt-guide.md         # 提示词完善指南
+│   ├── plot-structures.md      # 爽文情节结构参考
+│   └── examples.md             # 完整示例集
+└── scripts/
+    └── init-novel.sh           # 初始化脚本（可选）
+
+<你的小说项目目录>/                # 由用户持有，随单部小说创建（运行创作任务的工作目录）
+├── output/                     # 生成的章节输出目录（提示词/大纲/各章节/图解）
+└── .learnings/                 # 记忆系统（角色/地点/情节/世界观/错误/审查）
+    ├── CHARACTERS.md           # 角色档案
+    ├── LOCATIONS.md            # 地点档案
+    ├── PLOT_POINTS.md          # 关键情节档案
+    ├── STORY_BIBLE.md          # 世界观设定
+    ├── ERRORS.md               # 生成错误日志
+    └── 审查记录.md             # 章节审查记录
+```
+
+> **重要**：记忆目录 `.learnings/` 与章节输出 `output/` 都位于**你的小说项目根目录**，而非技能安装目录。这样每部小说都有独立、互不干扰的记忆空间。
+
+> **关于本仓库内的 `.learnings/`**：技能目录 `fiction-crafter-1.1.0/.learnings/` 仅作为**文档示例 / 模板占位**，展示记忆文件的结构与字段规范，并非真实小说数据。真实创作时请在小说项目根目录初始化（见上文），请勿把小说数据写入技能安装目录。详见该目录内的 `README.md`。
+
+## 工作流
+
+```
+用户提供方向 → 自动完善提示词 → 生成大纲 → 逐章创作 → 输出 md 文件
+                                              ↕
+                                     .learnings/ 记忆系统
+                                   （角色/地点/情节/世界观）
+```
+
+## 记忆系统
+
+每次生成新章节前，AI 代理会自动读取记忆文件：
+
+| 文件 | 作用 |
+|------|------|
+| `CHARACTERS.md` | 防止角色穿帮（已死复活、等级倒退） |
+| `LOCATIONS.md` | 保持空间描写一致 |
+| `PLOT_POINTS.md` | 管理伏笔的埋设与回收 |
+| `STORY_BIBLE.md` | 守护世界观设定不自相矛盾 |
+| `ERRORS.md` | 记录问题，避免重蹈覆辙 |
+
+## 支持的题材
+
+| 题材 | 典型元素 |
+|------|---------|
+| 都市 | 重生/系统/赘婿/装逼打脸 |
+| 修仙 | 废柴逆袭/炼丹/宗门/越级挑战 |
+| 玄幻 | 血脉觉醒/远古传承/神器 |
+| 科幻 | 星际/机甲/基因改造 |
+| 末世 | 丧尸/变异/生存/随身空间 |
+| 游戏 | 网游/全息/副本/排行榜 |
+
+## 兼容性
+
+本技能遵循 [Agent Skills 规范](https://agentskills.io/specification)，兼容以下工具：
+
+- Claude Code
+- Cursor
+- OpenAI Codex
+- GitHub Copilot
+- OpenClaw
+- 其他支持 Agent Skills 的工具
+
+## 灵感来源
+
+记忆系统设计参考了 [self-improving-agent](https://github.com/peterskoett/self-improving-agent) 的 `.learnings/` 模式。
+
+## 许可证
+
+[MIT](LICENSE)
