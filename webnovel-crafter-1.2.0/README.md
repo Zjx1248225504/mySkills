@@ -15,6 +15,7 @@
 - **失败记录** — 生成问题自动记录，持续优化创作质量
 - **多题材支持** — 都市、修仙、玄幻、科幻、悬疑、言情等，可按专项题材加载专属参考（见 references/GENRES.md）
 - **导入已有小说** — 支持把已有正文（含非本技能生成）反向初始化 `.learnings/` 记忆：自动从散文抽取角色 / 地点 / 情节 / 伏笔 / 世界观，推断题材并经你确认后写入 `题材配置.md`，生成复盘大纲与章节规划，跑一致性校验，即可无缝续写
+- **灵感续写（多分支）** — 卡文或关键抉择前，基于记忆发散 3-5 个后续剧情分支（含前提 / 转折 / 爽点 / 伏笔回收 / 评分），Mermaid 分支树对比，选定后自动落盘进章节规划再续写（见 assets/BRANCH-INSPIRATION.md）
 
 ## 快速开始
 
@@ -48,6 +49,8 @@ git clone https://github.com/kimo/webnovel-crafter.git ~/.openclaw/skills/webnov
 
 4. 角色、地点、情节自动记录，确保故事连贯
 
+5. 写作卡文或想对比多种走向时，随时说"灵感续写"，AI 发散多个候选剧情分支供你选择
+
 ### 初始化新小说
 
 记忆与章节默认创建在**当前所在的小说项目目录**（即运行命令时的工作目录）。最简便的方式是让 AI 代理直接在你的小说项目根目录创建 `output/` 与 `.learnings/`；也可使用可选脚本：
@@ -76,16 +79,27 @@ git clone https://github.com/kimo/webnovel-crafter.git ~/.openclaw/skills/webnov
 
 > 导入为纯 Agent 工作流，无需脚本；详细抽取规则见 [assets/IMPORT-NOVEL.md](assets/IMPORT-NOVEL.md)。
 
+### 提示词模板（快速上手）
+
+如果你不确定该对 AI 说什么，本技能在 `prompts/` 目录提供**各场景可直接复制的提示词模板**：从"新建小说"到"灵感续写"共 10 个，覆盖完整工作流。每个模板含可复制的提示词、可选定制项与预期产出。
+
+- 目录索引与用法：[`prompts/README.md`](prompts/README.md)
+- 新手建议：依次使用 `00-新建小说` → `01-大纲规划` → `02-卷级章节规划` → `03-逐章生成`，即可产出开头几章
+- 续写老书：直接用 `06-续写恢复` 或 `07-导入已有小说`；卡文时用 `08-灵感续写`
+- 这些模板是"你该对 AI 说什么"，与 `assets/` 下给 AI 的执行细则模板不同
+
 ## 目录结构
 
 ```
 webnovel-crafter/                    # 技能目录（只读资产，随技能分发，不要写入小说数据）
 ├── SKILL.md                    # 主文件：完整工作流和创作规范
+├── prompts/                   # 用户提示词模板（各场景可直接复制上手，见 prompts/README.md）
 ├── assets/
 │   ├── PROMPT-TEMPLATE.md      # 提示词生成模板
 │   ├── CHAPTER-TEMPLATE.md     # 章节生成模板
 │   ├── LEARNINGS-TEMPLATE.md   # 记忆文件模板
-│   └── IMPORT-NOVEL.md         # 导入已有小说·抽取细则（反向初始化 .learnings）
+│   ├── IMPORT-NOVEL.md         # 导入已有小说·抽取细则（反向初始化 .learnings）
+│   └── BRANCH-INSPIRATION.md   # 灵感续写·多分支剧情发散细则
 ├── references/
 │   ├── GENRES.md               # 题材专项登记索引
 │   ├── genre-shuangwen.md      # 爽文题材专项参考
