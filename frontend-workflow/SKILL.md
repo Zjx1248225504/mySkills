@@ -1,6 +1,6 @@
 ---
 name: frontend-workflow
-description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级还原、Figma 原型转 OpenSpec PRD、前端工程通用规范（类型安全/API/状态/安全/性能）、Swagger 接口定义生成、测试能力（待扩展）、TAPD 缺陷修复全流程、开发计划活文档（fw_dev_spec）生成，以及多 agent 编排（状态机门控 / 阶段推进与回退）。当用户要求 Figma 还原、设计稿转代码、高保真还原、切图、Figma→OpenSpec PRD、生成需求文档、前端工程规范、类型/API/状态/安全、端到端还原设计稿并实现业务、按前端工作流开发、写单测/组件测试/E2E、TAPD 缺陷修复、修复 bug、缺陷修复、tapd bugfix、需求关联缺陷、批量修 bug、开发计划活文档、fw_dev_spec、dev spec、原型转开发计划、原型转活文档、需求开发计划、多 agent 编排、工作流返工/阶段回退、技能提示词模板 时使用此 skill。
+description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级还原、Figma 原型转 OpenSpec PRD、前端工程通用规范（类型安全/API/状态/安全/性能）、Swagger 接口定义生成、测试能力（待扩展）、TAPD 缺陷修复全流程、开发计划活文档（fw_dev_spec）生成，以及多 agent 编排（状态机门控 / 阶段推进与回退）。当用户要求 Figma 还原、设计稿转代码、高保真还原、切图、Figma→OpenSpec PRD、生成需求文档、前端工程规范、类型/API/状态/安全、端到端还原设计稿并实现业务、按前端工作流开发、写单测/组件测试/E2E、TAPD 缺陷修复、修复 bug、缺陷修复、tapd bugfix、需求关联缺陷、批量修 bug、开发计划活文档、fw_dev_spec、dev spec、原型转开发计划、原型转活文档、需求开发计划、多 agent 编排、工作流返工/阶段回退、技能提示词模板、活文档关联 OpenSpec、活文档同步 OpenSpec、初始化 OpenSpec 关联、fw-dev-spec 同步 OpenSpec 时使用此 skill。
 ---
 
 # 前端开发工作流（统一 Skill）
@@ -24,7 +24,7 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 - **接口定义生成类**：根据 Swagger / open.json / swagger.json 生成接口定义、接口文档转前端 API 方法、OpenAPI 转 TypeScript interface / JSDoc 类型、接口文档增量同步
 - **测试类**：写单元测试 / 组件测试 / E2E / 视觉回归（见 `references/testing.md`，待扩展）
 - **缺陷修复类**：TAPD 缺陷修复 / 修复 bug / 缺陷修复 / tapd bugfix / 需求关联缺陷 / 批量修 bug（独立分支，见 `references/tapd-bugfix-workflow.md`，不进入下列 12 阶段主流程）
-- **开发计划活文档类**：开发计划活文档 / fw_dev_spec / dev spec / 原型转开发计划 / 原型转活文档 / 需求开发计划（独立分支，见 `references/fw-dev-spec.md`；是「原型→OpenSpec PRD」的可切换替代方案，产出本地活文档供 ⑧⑨ 实现使用，不写 OpenSpec 文件）
+- **开发计划活文档类**：开发计划活文档 / fw_dev_spec / dev spec / 原型转开发计划 / 原型转活文档 / 需求开发计划（独立分支，见 `references/fw-dev-spec.md`；是「原型→OpenSpec PRD」的可切换替代方案，产出本地活文档供 ⑧⑨ 实现使用，默认不写 OpenSpec 文件）；可选「OpenSpec 关联模式」开启后单向同步到 OpenSpec 并建立双向锚点（见 fw-dev-spec.md 第九章）
 - **端到端类**：从 Figma 生成完整页面（含业务逻辑）、按前端工作流开发、端到端还原设计稿并实现业务绑定
 
 > 子领域规则**不内联**在本文件，命中分支后**必须 `Read` 对应 `references/*.md`** 再执行，本文件只做路由与上下文编排。
@@ -34,7 +34,7 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 `技能使用提示词模板/` 目录把上述各能力分支封装为**可直接复制粘贴的触发提示词**，替换 `{{...}}` 占位符即可使用：
 
 - `技能使用提示词模板/README.md`：目录索引与选用指引（模板 ↔ 本文件路由 ↔ references ↔ `.agents/` 的对应关系）
-- `单Agent模式/`：01-Figma还原 ~ 09-TAPD缺陷修复 共 9 个模板，每个含「完整版 + 精简版 + 占位符说明」
+- `单Agent模式/`：01-Figma还原 ~ 10-活文档关联OpenSpec 共 10 个模板（10 为 3.7 的可选 OpenSpec 关联增强），每个含「完整版 + 精简版 + 占位符说明」
 - `多Agent模式/`：与单 Agent 模板一一对应的 9 个多 agent 编排提示词（01~09-多Agent）+ README，粘贴即触发编排器调度
 
 单 Agent 模板开头追加「用多 agent / 团队协作模式」即可切换到多 Agent 调度。
@@ -88,7 +88,7 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 
 部分能力是独立的生命周期（如 **3.6 TAPD 缺陷修复**、**3.7 开发计划活文档**），与「设计稿→PRD→实现」主流程无顺序耦合。命中此类分支时**不套用上表 ②~⑫**，而是直接 `Read` 对应 reference 按其内部阶段执行：
 - **3.6 TAPD 缺陷修复**：`Read` `references/tapd-bugfix-workflow.md`；内部「前端代码修复」步骤复用 3.3 工程规范（UI 类加 3.1 视觉约束）；自带人工 Gate（缺陷筛选确认、验证后更新状态）。
-- **3.7 开发计划活文档**：`Read` `references/fw-dev-spec.md`；是 3.2 OpenSpec PRD 的**可切换替代**，把 Figma / `.md` 原型转为项目根 `fw_dev_spec/<需求名-日期>/` 下的分层活文档（原型放子目录根、活文档放 `specs/`），不写 OpenSpec 文件；产出的活文档经 3.3 第〇章（业务文档接入与前置编排）被探测并确认为 ⑧⑨ 的需求依据；自带人工 Gate（Figma→.md 原型审阅、目录新建确认、组织形式单文档/多文档选择）。
+- **3.7 开发计划活文档**：`Read` `references/fw-dev-spec.md`；是 3.2 OpenSpec PRD 的**可切换替代**，把 Figma / `.md` 原型转为项目根 `fw_dev_spec/<需求名-日期>/` 下的分层活文档（原型放子目录根、活文档放 `specs/`），默认不写 OpenSpec 文件；产出的活文档经 3.3 第〇章（业务文档接入与前置编排）被探测并确认为 ⑧⑨ 的需求依据；自带人工 Gate（Figma→.md 原型审阅、目录新建确认、组织形式单文档/多文档选择）；可选新增「OpenSpec 关联 Gate」（fw-dev-spec.md 第九章）：用户确认后单向同步到 OpenSpec 并建立双向锚点。
 
 ### 2.2c 多 agent 编排（可选模式）
 
@@ -145,6 +145,7 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
 | 项目接口模式画像 | 接口定义生成的命名/注释/归类依据，贯穿该阶段 |
 | PRD capability / change-id | 业务逻辑阶段回溯需求 |
 | 业务文档方案选择结果 | 第〇章确认的需求依据（OpenSpec / fw-dev-spec / 跳过），贯穿⑧⑨⑩ |
+| OpenSpec 关联模式状态 / change-id | fw-dev-spec 关联模式下回写 OpenSpec 的关联标识（开启/未开启 + openspec change-id），贯穿关联模式校验与 sync |
 | TAPD 需求 ID / workspace_id | 缺陷修复分支（3.6）定位 TAPD 实体、复用 `.bugfix-workflow/` 活文档计划 |
 
 ### 2.5 边界与约束
@@ -179,11 +180,12 @@ description: 统一前端开发工作流 skill：覆盖 Figma 设计稿像素级
   - 输入读取与需求分析交叉引用 `references/prototype-to-openspec-prd.md`（2.2/2.3/2.4/第十章）；Figma 输入先转为 `.md` 原型经审阅 Gate 后存放
   - 目录：`fw_dev_spec/<需求名>-<YYYY-MM-DD>/`（原型默认文件名 `原需求-原型.md` 放子目录根、活文档放 `specs/`），复用 `references/tapd-plan-template.md` 的 `⬜/🔄/✅/⏭` 活文档进度约定
   - 统一输出五模块：当前项目说明 / 需求功能模块设计（含原需求原型关联锚点）/ 分步开发计划 / 整体进度记录 / 变更日志；单文档或多 spec 文档按需求大小询问用户
+  - 可选「OpenSpec 关联模式」见第九章（单向同步 + 双向锚点 + 活文档同步钩子 `scripts/sync-fw-openspec.cjs` 的 init/sync/check）
 - **3.8 多 agent 编排协议（编排层，可选模式）** → `references/multi-agent-orchestration.md`
   - 8 个 `.agents/` 角色清单与职责边界 / 阶段↔agent↔reference↔产物映射 / agent 间上下文传递 schema / 产出物命名约定 / 状态机脚本（create/validate/advance/rollback）使用说明 / §9.6 阶段回退（返工）协议 / 敏感操作统一询问清单 / dispatch 提示词模板 / 只读约束与回流上限
   - 角色定义见 `.agents/`：`workflow-orchestrator`（编排器）、`figma-restorer`（②）、`prd-analyst`（⑤）、`api-contractor`（⑦b⑦c）、`frontend-implementer`（⑧⑨）、`qa-reviewer`（③⑥⑩只读）、`tapd-bugfixer`（3.6）、`test-engineer`（3.5 占位）
 - **3.9 提示词模板与项目适配（用户侧入口）** → `技能使用提示词模板/README.md` + `frontend-workflow-usage.md`
-  - `单Agent模式/`（01~09 共 9 个模板）与 `多Agent模式/`（01~09-多Agent 共 9 个模板 + README），替换 `{{...}}` 占位符即可粘贴触发（见 1.1）
+  - `单Agent模式/`（01~10 共 10 个模板，含 10-活文档关联OpenSpec）与 `多Agent模式/`（01~09-多Agent 共 9 个模板 + README；10 号无独立多 Agent 模板，其多 agent 执行复用 `prd-analyst` 说明，见 `技能使用提示词模板/单Agent模式/10-活文档关联OpenSpec.md`），替换 `{{...}}` 占位符即可粘贴触发（见 1.1）
   - `frontend-workflow-usage.md`：具体项目技术栈适配手册（Vue3+TS 默认写法 → Vue2+JS 映射、各分支使用要点、生成后检查清单，见 1.2）
 
 > 关系：3.2 是上游 PRD 产出（specs/tasks）；3.4（接口定义生成）是 PRD 与实现之间的「接口契约接入」桥梁，依据 Swagger 生成接口函数/类型供下游调用；3.1 与 3.3 是下游实现（视觉还原 + 工程规范）；3.6（缺陷修复）是独立的「开发后维护」生命周期分支，不进入 ②~⑫ 主流程，但其前端代码修复步骤复用 3.3 工程规范（UI 类加 3.1），并借助 `.bugfix-workflow/` 活文档实现中断恢复。各分支共享同一 Figma / Swagger / TAPD 数据源但产物不同、互不重叠。
