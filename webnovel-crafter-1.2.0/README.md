@@ -14,6 +14,7 @@
 - **关键情节图解** — 自动生成人物关系图、势力分布图、等级体系图（Mermaid 格式）
 - **失败记录** — 生成问题自动记录，持续优化创作质量
 - **多题材支持** — 都市、修仙、玄幻、科幻、悬疑、言情等，可按专项题材加载专属参考（见 references/GENRES.md）
+- **导入已有小说** — 支持把已有正文（含非本技能生成）反向初始化 `.learnings/` 记忆：自动从散文抽取角色 / 地点 / 情节 / 伏笔 / 世界观，推断题材并经你确认后写入 `题材配置.md`，生成复盘大纲与章节规划，跑一致性校验，即可无缝续写
 
 ## 快速开始
 
@@ -64,6 +65,17 @@ git clone https://github.com/kimo/webnovel-crafter.git ~/.openclaw/skills/webnov
 
 > Windows 用户：脚本为 bash 编写，请用 Git Bash / WSL / MSYS2 运行，或直接让 AI 代理初始化。
 
+### 导入已有小说
+
+如果你已经写了一部分（甚至整部）小说，想用本技能接管记忆系统与续写：
+
+1. 告诉 AI 你的小说正文所在目录（未指定时默认尝试 `output/`，否则请提供路径，支持 `.md` / `.txt` 散文）
+2. AI 扫描并按章节排序，分批从散文中抽取角色 / 地点 / 情节 / 伏笔，回填 `.learnings/`
+3. 全书读完后 AI 补全世界观并推断题材，**经你确认**后才写入 `题材配置.md`
+4. 生成复盘大纲与章节规划，跑一致性校验，即可无缝进入续写
+
+> 导入为纯 Agent 工作流，无需脚本；详细抽取规则见 [assets/IMPORT-NOVEL.md](assets/IMPORT-NOVEL.md)。
+
 ## 目录结构
 
 ```
@@ -72,7 +84,8 @@ webnovel-crafter/                    # 技能目录（只读资产，随技能�
 ├── assets/
 │   ├── PROMPT-TEMPLATE.md      # 提示词生成模板
 │   ├── CHAPTER-TEMPLATE.md     # 章节生成模板
-│   └── LEARNINGS-TEMPLATE.md   # 记忆文件模板
+│   ├── LEARNINGS-TEMPLATE.md   # 记忆文件模板
+│   └── IMPORT-NOVEL.md         # 导入已有小说·抽取细则（反向初始化 .learnings）
 ├── references/
 │   ├── GENRES.md               # 题材专项登记索引
 │   ├── genre-shuangwen.md      # 爽文题材专项参考
@@ -96,7 +109,7 @@ webnovel-crafter/                    # 技能目录（只读资产，随技能�
 
 > **重要**：记忆目录 `.learnings/` 与章节输出 `output/` 都位于**你的小说项目根目录**，而非技能安装目录。这样每部小说都有独立、互不干扰的记忆空间。
 
-> **关于本仓库内的 `.learnings/`**：技能目录 `webnovel-crafter-1.1.1/.learnings/` 仅作为**文档示例 / 模板占位**，展示记忆文件的结构与字段规范，并非真实小说数据。真实创作时请在小说项目根目录初始化（见上文），请勿把小说数据写入技能安装目录。详见该目录内的 `README.md`。
+> **关于本仓库内的 `.learnings/`**：技能目录 `webnovel-crafter-1.2.0/.learnings/` 仅作为**文档示例 / 模板占位**，展示记忆文件的结构与字段规范，并非真实小说数据。真实创作时请在小说项目根目录初始化（见上文），请勿把小说数据写入技能安装目录。详见该目录内的 `README.md`。
 
 ## 工作流
 

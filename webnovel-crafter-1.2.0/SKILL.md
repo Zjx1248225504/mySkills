@@ -1,11 +1,11 @@
 ---
 name: webnovel-crafter
-description: "根据用户提供的内容方向自动生成提示词并创作通用化小说。适用场景：(1) 用户提供小说方向/题材/关键词，(2) 需要生成章节连贯的长篇小说，(3) 需要维护角色、地点、情节的连续性，(4) 需要为关键情节生成图解，(5) 需要记录生成失败场景以优化后续创作。支持都市、修仙、玄幻、科幻、悬疑、言情、历史等多题材，爽文等风格作为可选题材专项。Use when user asks to write a novel, generate fiction, create stories, or mentions 小说/写作。"
+description: "根据用户提供的内容方向自动生成提示词并创作通用化小说。适用场景：(1) 用户提供小说方向/题材/关键词，(2) 需要生成章节连贯的长篇小说，(3) 需要维护角色、地点、情节的连续性，(4) 需要为关键情节生成图解，(5) 需要记录生成失败场景以优化后续创作，(6) 已有小说正文需要反向初始化 .learnings/ 记忆以续写或复盘。支持都市、修仙、玄幻、科幻、悬疑、言情、历史等多题材，爽文等风格作为可选题材专项。Use when user asks to write a novel, generate fiction, create stories, or mentions 小说/写作。"
 license: MIT-0
 compatibility: "适用于 Claude Code、Cursor、OpenAI Codex、GitHub Copilot 等支持 Agent Skills 的工具。需要文件读写权限。"
 metadata:
   author: kimo
-  version: "1.1.2"
+  version: "1.2.0"
   language: zh-CN
   category: creative-writing
   tags: "novel, fiction, creative-writing, chinese, 通用小说, 网文, 长篇小说, 爽文, webnovel-crafter"
@@ -23,7 +23,7 @@ metadata:
 
 本技能的所有生成物（章节目录 `output/` 与记忆目录 `.learnings/`）均存放于**当前小说项目根目录**（即运行创作任务时 Agent 的工作目录 CWD），**而非技能安装目录**。这样每部小说都拥有独立、互不干扰的记忆空间与输出目录。
 
-- **技能安装目录**（`webnovel-crafter-1.1.1/`）只保留指令（`SKILL.md`）、模板（`assets/`）、参考（`references/`）、脚本（`scripts/`），属于只读资产，随技能分发。
+- **技能安装目录**（`webnovel-crafter-1.2.0/`）只保留指令（`SKILL.md`）、模板（`assets/`）、参考（`references/`）、脚本（`scripts/`），属于只读资产，随技能分发。
 - **小说项目目录**（你的小说工程根目录）持有 `output/` 与 `.learnings/`，随单部小说创建。
 
 本文档中所有 `output/...` 与 `.learnings/...` 路径，若无特别说明，均相对于**当前小说项目根目录**。
@@ -65,6 +65,7 @@ metadata:
 | 关键情节转折          | 记录到 `.learnings/PLOT_POINTS.md`，生成图解    |
 | 生成失败/质量不佳     | 记录到 `.learnings/ERRORS.md`，分析原因         |
 | 输出章节              | 按章节生成独立 md 文件到 `output/` 目录         |
+| **已有小说反向初始化记忆** | 执行「导入已有小说」流程，从正文回填 `.learnings/` 【新增】 |
 | **续写/中断恢复**     | 读取进度状态，从断点继续生成 【新增】            |
 
 ---
@@ -698,6 +699,48 @@ output/
 > Windows 用户：脚本为 bash 编写，请用 Git Bash / WSL / MSYS2 运行；或直接采用方式一由 Agent 初始化。
 
 详见 `scripts/init-novel.sh`。
+
+---
+
+## 导入已有小说（反向初始化 .learnings）
+
+当已有成稿 / 半成品小说（非本技能生成亦可）需要接入本技能的 `.learnings/` 记忆系统以续写或复盘时，执行本流程。本流程为**纯 Agent 工作流**，无需脚本，跨平台。
+
+> 详细抽取规则、字段映射、批处理算法与边界情况见 `assets/IMPORT-NOVEL.md`。下文为六步主流程。
+
+### 触发场景
+- 用户已有小说正文，希望用本技能继续创作或管理记忆。
+- 用户希望把一部已完成小说导入为本技能"项目"，获得角色 / 地点 / 情节档案与续写能力。
+
+### 第 1 步：定位与确认项目结构
+- 确认当前小说项目根目录下 `output/` 与 `.learnings/` 结构（见「启动初始化」）；缺失则按 `assets/LEARNINGS-TEMPLATE.md` 创建模板头。
+- 若 `.learnings/` 已非空 → **询问用户**「合并」还是「覆盖重建」，避免误清既有记忆（详见 `assets/IMPORT-NOVEL.md` 第 1 节）。
+
+### 第 2 步：扫描与排序
+- 定位源目录：用户指定优先；未指定且 `output/` 已有 `第XX章_*` 则默认从此导入；否则询问。支持 `.md` / `.txt` 散文（无 front-matter 亦可）。
+- 扫描章节文件，按文件名章节号排序；无法识别时按内容时间线索或询问。输出**有序文件清单**（章节号、文件名、字数估算）交用户确认。
+
+### 第 3 步：分批抽取与回填（防溢出）
+- 按每批 10~15 章切分（超长可缩至 8~10 章）。
+- 每批：读取正文 → 读取已有 `CHARACTERS.md` / `LOCATIONS.md` / `PLOT_POINTS.md` 做增量去重 → 从散文抽取角色 / 地点 / 情节伏笔 / 世界观规则 → 落盘追加更新对应 `.learnings/` 文件 → 释放本批上下文。
+- 跨批一致性通过"下批前读取已落盘记忆"维持，禁止全书同上下文。字段映射见 `assets/IMPORT-NOVEL.md` 第 4~5 节。
+
+### 第 4 步：补全世界观与题材推断（需用户确认）
+- 全书读完后，综合抽取结果与关键章节正文，补全 `STORY_BIBLE.md`。
+- 依据内容推断主题材（都市 / 修仙 / 玄幻 / 科幻 / 悬疑 / 言情 / 历史 …），并参考 `references/GENRES.md` 给出建议启用的专项列表。
+- **必须向用户展示推断结果并等待确认 / 调整**；确认后按 `assets/LEARNINGS-TEMPLATE.md` 的「题材配置.md 模板」写入 `.learnings/题材配置.md`（启用列表 + 变更记录）。
+- 此节点是导入流程的关键确认点，禁止在用户未确认前自动写入 `题材配置.md`。
+
+### 第 5 步：复盘大纲与章节规划
+- 生成 `output/大纲.md`：基于导入内容复盘主线走向、卷划分、关键转折点，标注「（导入复盘）」。
+- 按卷生成 `.learnings/章节规划_卷N.md`：每卷章节分解、高潮节点、伏笔规划（埋设→回收映射，未回收标"待回收"），标注「（导入复盘）」。
+
+### 第 6 步：一致性校验
+- 执行穿帮检测（角色复活 / 地点矛盾 / 能力倒退 / 时间线）与伏笔遗漏扫描，汇总到 `.learnings/审查记录.md`，标注「（导入校验）」。
+- 发现严重问题列出清单交用户决定是否修订。
+
+### 完成后
+项目已具备完整 `.learnings/`，可直接进入「续写与中断恢复」无缝继续创作。
 
 ---
 
