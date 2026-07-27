@@ -85,7 +85,7 @@ LEARNINGS_DIR="$PROJECT_DIR/.learnings"
 
 echo ""
 echo -e "${CYAN}═══════════════════════════════════════${NC}"
-echo -e "${CYAN}  爽文小说生成器 - 初始化工作区${NC}"
+echo -e "${CYAN}  通用化小说生成器 - 初始化工作区${NC}"
 echo -e "${CYAN}═══════════════════════════════════════${NC}"
 echo ""
 echo -e "  小说名称:     ${GREEN}《${NOVEL_NAME}》${NC}"

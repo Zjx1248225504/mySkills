@@ -1,19 +1,19 @@
-# novel-generator
+# webnovel-crafter
 
-**爽文小说生成器** — 一个 [Agent Skill](https://agentskills.io)，让 AI 代理根据用户提供的方向自动生成章节制爽文小说。
+**通用化小说生成器** — 一个 [Agent Skill](https://agentskills.io)，让 AI 代理根据用户提供的方向自动生成章节制通用化小说（支持爽文、都市、修仙、玄幻、科幻、悬疑、言情等多题材）。
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io)
-[![ClawdHub](https://img.shields.io/badge/ClawdHub-published-green)](https://github.com/kimo/novel-generator)
+[![ClawdHub](https://img.shields.io/badge/ClawdHub-published-green)](https://github.com/kimo/webnovel-crafter)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## 功能特性
 
-- **智能提示词生成** — 用户只需提供一句话方向（如"都市修仙爽文"），自动补全为完整的创作提示词
-- **分章节生成** — 逐章创作，每章 2000-3000 字，章章有爽点，层层递进
+- **智能提示词生成** — 用户只需提供一句话方向（如"都市修仙"或"悬疑推理"），自动补全为完整的创作提示词
+- **分章节生成** — 逐章创作，每章长度可变（默认 5000 字，生成前确认），章章有高光，层层递进
 - **记忆系统** — 通过 `.learnings/` 记录角色、地点、情节，确保前后一致不穿帮
 - **关键情节图解** — 自动生成人物关系图、势力分布图、等级体系图（Mermaid 格式）
 - **失败记录** — 生成问题自动记录，持续优化创作质量
-- **多题材支持** — 都市、修仙、玄幻、重生、系统流、末世等
+- **多题材支持** — 都市、修仙、玄幻、科幻、悬疑、言情等，可按专项题材加载专属参考（见 references/GENRES.md）
 
 ## 快速开始
 
@@ -22,24 +22,24 @@
 **通过 ClawdHub（推荐）：**
 
 ```bash
-clawdhub install novel-generator
+clawdhub install webnovel-crafter
 ```
 
 **手动安装：**
 
 ```bash
-git clone https://github.com/kimo/novel-generator.git ~/.openclaw/skills/novel-generator
+git clone https://github.com/kimo/webnovel-crafter.git ~/.openclaw/skills/webnovel-crafter
 ```
 
 **Cursor / Claude Code：**
 
-将 `novel-generator/` 目录放入项目根目录的 `skills/` 文件夹中即可。
+将 `webnovel-crafter/` 目录放入项目根目录的 `skills/` 文件夹中即可。
 
 ### 使用
 
 1. 告诉 AI 你想写什么类型的小说：
 
-   > "帮我写一个废柴少年获得炼丹系统后逆袭的修仙爽文"
+   > "帮我写一个废柴少年获得炼丹系统后逆袭的修仙小说"
 
 2. AI 自动完善提示词，生成大纲，请你确认
 
@@ -67,15 +67,17 @@ git clone https://github.com/kimo/novel-generator.git ~/.openclaw/skills/novel-g
 ## 目录结构
 
 ```
-novel-generator/                    # 技能目录（只读资产，随技能分发，不要写入小说数据）
+webnovel-crafter/                    # 技能目录（只读资产，随技能分发，不要写入小说数据）
 ├── SKILL.md                    # 主文件：完整工作流和创作规范
 ├── assets/
 │   ├── PROMPT-TEMPLATE.md      # 提示词生成模板
 │   ├── CHAPTER-TEMPLATE.md     # 章节生成模板
 │   └── LEARNINGS-TEMPLATE.md   # 记忆文件模板
 ├── references/
+│   ├── GENRES.md               # 题材专项登记索引
+│   ├── genre-shuangwen.md      # 爽文题材专项参考
 │   ├── prompt-guide.md         # 提示词完善指南
-│   ├── plot-structures.md      # 爽文情节结构参考
+│   ├── plot-structures.md      # 爽文题材情节结构参考（专项）
 │   └── examples.md             # 完整示例集
 └── scripts/
     └── init-novel.sh           # 初始化脚本（可选）
@@ -87,13 +89,14 @@ novel-generator/                    # 技能目录（只读资产，随技能分
     ├── LOCATIONS.md            # 地点档案
     ├── PLOT_POINTS.md          # 关键情节档案
     ├── STORY_BIBLE.md          # 世界观设定
+    ├── 题材配置.md             # 专项题材登记与加载配置（多题材支持）
     ├── ERRORS.md               # 生成错误日志
     └── 审查记录.md             # 章节审查记录
 ```
 
 > **重要**：记忆目录 `.learnings/` 与章节输出 `output/` 都位于**你的小说项目根目录**，而非技能安装目录。这样每部小说都有独立、互不干扰的记忆空间。
 
-> **关于本仓库内的 `.learnings/`**：技能目录 `fiction-crafter-1.1.0/.learnings/` 仅作为**文档示例 / 模板占位**，展示记忆文件的结构与字段规范，并非真实小说数据。真实创作时请在小说项目根目录初始化（见上文），请勿把小说数据写入技能安装目录。详见该目录内的 `README.md`。
+> **关于本仓库内的 `.learnings/`**：技能目录 `webnovel-crafter-1.1.1/.learnings/` 仅作为**文档示例 / 模板占位**，展示记忆文件的结构与字段规范，并非真实小说数据。真实创作时请在小说项目根目录初始化（见上文），请勿把小说数据写入技能安装目录。详见该目录内的 `README.md`。
 
 ## 工作流
 
@@ -114,18 +117,19 @@ novel-generator/                    # 技能目录（只读资产，随技能分
 | `LOCATIONS.md` | 保持空间描写一致 |
 | `PLOT_POINTS.md` | 管理伏笔的埋设与回收 |
 | `STORY_BIBLE.md` | 守护世界观设定不自相矛盾 |
+| `题材配置.md` | 登记启用的专项题材并控制其参考加载（多题材支持） |
 | `ERRORS.md` | 记录问题，避免重蹈覆辙 |
 
 ## 支持的题材
 
-| 题材 | 典型元素 |
-|------|---------|
-| 都市 | 重生/系统/赘婿/装逼打脸 |
-| 修仙 | 废柴逆袭/炼丹/宗门/越级挑战 |
-| 玄幻 | 血脉觉醒/远古传承/神器 |
-| 科幻 | 星际/机甲/基因改造 |
-| 末世 | 丧尸/变异/生存/随身空间 |
-| 游戏 | 网游/全息/副本/排行榜 |
+本技能定位为**通用化小说生成器**，内置通用创作规范（`SKILL.md`）；各题材的专属要素、套路、节奏、禁忌以"专项"形式按需加载，互不干扰。
+
+专项以"登记索引 + 专项参考"形式管理，详见 [references/GENRES.md](references/GENRES.md)：
+
+- **爽文**（已就绪）— 都市爽文、修仙爽文、系统流、废柴逆袭等以"情绪爽感"为核心的题材 → references/genre-shuangwen.md
+- **其他题材**（言情 / 悬疑 / 科幻 / 历史 / 西幻 / 玄幻）— 已预留占位，可按需启用或新增专项
+
+> 启用列表写入项目级 `.learnings/题材配置.md`；新增专项：创建 `references/genre-<slug>.md` 并在 `references/GENRES.md` 登记即可，创作时自动按需加载。
 
 ## 兼容性
 
