@@ -22,6 +22,9 @@ const {
   getStateFilePath,
   getPhaseKey,
   getPhaseSlug,
+  getPhaseAgent,
+  getPhaseName,
+  getPhaseDisplay,
   TOTAL_PHASES
 } = require('./workflow-state-utils.cjs')
 
@@ -113,8 +116,6 @@ try {
   console.error(JSON.stringify({ success: false, error: `写入状态文件失败: ${e.message}` }, null, 2))
   process.exit(1)
 }
-
-const { getPhaseAgent, getPhaseName, getPhaseDisplay } = require('./workflow-state-utils.cjs')
 
 console.log(JSON.stringify({
   success: true,

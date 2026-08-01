@@ -1,0 +1,21 @@
+{
+  "name": "TAPD Bug 自动修复",
+  "installedAt": 1785125711206,
+  "source": "agent_created",
+  "version": "1.1.0",
+  "skillId": "skill_agent_tapd_bug_auto_fix_001",
+  "examples_zh": [
+    "修复这个需求下的 bug: https://www.tapd.cn/tapd_fe/38260062/story/detail/1138260062001029002",
+    "帮我修复这个 bug: https://www.tapd.cn/tapd_fe/38260062/bug/detail/1138260062001202593",
+    "帮我自动修复 TAPD 需求的待解决 bug",
+    "分析并修复这个 tapd 需求的 bug"
+  ],
+  "examples_en": [
+    "Fix bugs under this TAPD story: https://www.tapd.cn/tapd_fe/38260062/story/detail/1138260062001029002",
+    "Fix this bug: https://www.tapd.cn/tapd_fe/38260062/bug/detail/1138260062001202593",
+    "Auto fix TAPD story bugs",
+    "Analyze and fix tapd requirement bugs"
+  ],
+  "description_zh": "TAPD Bug 全自动修复流程。支持需求链接和单个 Bug 链接两种输入：需求链接自动遍历子需求关联的 Bug 批量处理，Bug 链接直接处理单个 Bug 并追溯关联需求获取上下文。可修复的实施代码修复并更新状态，不确定的添加分析评论并跳过，按关联人员自动分配流转。",
+  "description_en": "Automated TAPD bug fix workflow. Supports both story links (batch process all sub-story bugs) and single bug links (process one bug with story context). Auto-fixes fixable bugs, comments and skips uncertain ones, auto-assigns by associated personnel."
+}

@@ -24,6 +24,7 @@ const {
   getPhaseDisplay,
   checkPhaseArtifact,
   getUnresolvedConfirmations,
+  PHASE_ARTIFACTS,
   TOTAL_PHASES
 } = require('./workflow-state-utils.cjs')
 
@@ -67,6 +68,10 @@ if (!state) {
     // 跳过被显式标记为 skipped 的前置 phase（如 --start 场景下的跳过阶段），
     // 其产物/人工验收本就无需产出，不应误阻断推进
     if (state.phases?.[getPhaseKey(p)]?.status === 'skipped') continue
+    // gate 类 phase（④⑦⑪ 等人工 Gate）的确认发生在该 phase 运行期间，
+    // 由 advance 离开时统一置位 gateChecks；不应作为"进入下一步"的前置产物门槛，
+    // 否则会误阻断推进。gate 的真正校验见下方"目标本身是人工 Gate"分支。
+    if (PHASE_ARTIFACTS[p]?.type === 'gate') continue
     const r = checkPhaseArtifact(taskName, p, state)
     if (!r.pass) {
       blockers.push(`phase ${p}（${getPhaseDisplay(p)} ${getPhaseName(p)}）产物未就绪: ${r.description}` + (r.detail ? ` → ${r.detail}` : ''))

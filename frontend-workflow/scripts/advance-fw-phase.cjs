@@ -24,6 +24,7 @@ const {
   getPhaseName,
   getPhaseDisplay,
   getPhaseAgent,
+  PHASE_ARTIFACTS,
   TOTAL_PHASES
 } = require('./workflow-state-utils.cjs')
 
@@ -94,6 +95,13 @@ const updated = { ...state }
 if (targetPhase > 0) {
   const prevKey = getPhaseKey(targetPhase - 1)
   updated.phases[prevKey] = { ...updated.phases[prevKey], status: 'completed', completedAt: now }
+  // 若离开的前一 phase 是人工 Gate，则将其对应的 gateChecks 确认置位为 true。
+  // gate 确认是"离开该 gate phase 进入下一 phase"的条件，由 advance 在离开时统一置位，
+  // 确保后续 validate 不再误报（前置 gate 已通过）。
+  const prevArt = PHASE_ARTIFACTS[targetPhase - 1]
+  if (prevArt && prevArt.type === 'gate') {
+    updated.gateChecks = { ...(updated.gateChecks || {}), [prevArt.gateKey]: true }
+  }
 }
 const targetKey = getPhaseKey(targetPhase)
 updated.phases[targetKey] = { ...updated.phases[targetKey], status: 'running', startedAt: now }

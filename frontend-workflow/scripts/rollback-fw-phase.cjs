@@ -23,6 +23,7 @@ const {
   getPhaseName,
   getPhaseDisplay,
   getPhaseAgent,
+  PHASE_ARTIFACTS,
   TOTAL_PHASES
 } = require('./workflow-state-utils.cjs')
 
@@ -69,11 +70,19 @@ const updated = { ...state }
 for (let p = targetPhase; p < TOTAL_PHASES; p++) {
   const key = getPhaseKey(p)
   updated.phases[key] = { status: 'pending' }
+  // 清空回退区间内 gate 类型的确认，避免返工后误判已通过人工验收
+  const art = PHASE_ARTIFACTS[p]
+  if (art && art.type === 'gate') {
+    updated.gateChecks = { ...(updated.gateChecks || {}), [art.gateKey]: false }
+  }
 }
 // 目标 phase 置 running
 updated.phases[getPhaseKey(targetPhase)] = { status: 'running', startedAt: now }
 updated.phase = targetPhase
 updated.updatedAt = now
+// 回退属于"返工"语义：状态应回到 running（即便曾到达终验 completed），
+// 否则 findActiveWorkflows 会误判为不活跃
+updated.status = 'running'
 
 try {
   writeStateFile(taskName, updated)
