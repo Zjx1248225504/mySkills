@@ -1,5 +1,6 @@
 ---
 name: gitpush
+version: 1.0.1
 description: 自动用 git 提交代码并推送到远程仓库。当用户输入 `/gitpush` 时触发此技能。功能包括：自动暂存所有更改、自动生成提交信息、自动提交到本地仓库、自动推送到远程分支。成功后报告提交状态、文件数量和耗时。
 disable-model-invocation:true
 ---
@@ -23,7 +24,7 @@ disable-model-invocation:true
 - 根据变更内容生成简洁的提交信息，格式：`feat: 描述` / `fix: 描述` / `docs: 描述` / `chore: 描述`
 
 ### 4. 执行提交
-使用生成的提交信息执行 `git commit -m "提交信息"`
+使用生成的提交信息执行 `git commit -m "提交信息"`。在 Windows PowerShell 下提交中文信息前，先执行 `$OutputEncoding = [System.Text.Encoding]::UTF8`，避免中文提交信息乱码。
 
 ### 5. 推送到远程
 执行 `git push` 推送到远程仓库。如果当前分支没有上游跟踪，执行 `git push -u origin master` 设置上游并推送。
@@ -58,7 +59,8 @@ disable-model-invocation:true
 ## 注意事项
 
 1. 始终使用 `git add -A` 暂存所有更改
-2. 提交信息使用中文，简洁明了
+2. 提交信息使用中文（或 ASCII/英文），简洁明了
 3. 推送到当前分支的远程对应分支
 4. 如果推送失败，尝试显示具体的 git 错误信息
 5. 记录每个步骤的耗时，最后汇总报告
+6. Windows PowerShell 下提交中文信息前，先执行 `$OutputEncoding = [System.Text.Encoding]::UTF8`，或直接使用 ASCII/英文提交信息，避免中文乱码
