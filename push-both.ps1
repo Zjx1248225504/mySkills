@@ -29,7 +29,10 @@ param(
     [switch]$GithubOnly
 )
 
-$ErrorActionPreference = "Stop"
+# "Continue" so that non-fatal native stderr (e.g. git progress, lock
+# warnings) never aborts the script; fatal errors are checked explicitly
+# via $LASTEXITCODE in GitIn / callers.
+$ErrorActionPreference = "Continue"
 
 # Paths whose content is synced to both remotes (extend if needed)
 $SyncPaths = @("skills", "dev")
@@ -46,7 +49,15 @@ function Remove-WorktreeDir([string]$Path) {
     if (-not $Path) { return }
     if (Test-Path $Path) {
         git worktree remove --force $Path *> $null
-        if (Test-Path $Path) { Remove-Item -Recurse -Force $Path -ErrorAction SilentlyContinue }
+        git worktree prune *> $null
+        # On Windows, git worktree remove can fail with "Permission denied"
+        # when the IDE / antivirus briefly locks files. The worktree
+        # registration is already gone at that point; remove the leftover
+        # physical directory as a fallback (retry loop for transient locks).
+        for ($i = 0; $i -lt 3 -and (Test-Path $Path); $i++) {
+            Remove-Item -Recurse -Force $Path -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 500
+        }
     }
     git worktree prune *> $null
 }
