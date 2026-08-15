@@ -1,6 +1,6 @@
 # 多 Agent 模式提示词模板 07：测试能力（占位，待扩展）
 
-> 本模板是「多 Agent 协作模式」下 **测试（独立分支 3.5）** 的**独立提示词**。对应角色 `test-engineer`（`.agents/test-engineer.md`）已定义，但 `testing.md` 仍为占位骨架——多 agent 模式下同样会触发「测试规范未定稿，需先补充」提示，不会自动套用通用模板。
+> 本模板是「多 Agent 协作模式」下 **测试（可选环节 3.5，插在 ⑨→⑩）** 的**独立提示词**。对应角色 `test-engineer`（`.agents/test-engineer.md`）已定义，但 `testing.md` 仍为占位骨架——多 agent 模式下同样会触发「测试规范未定稿，需先补充」提示，不会自动套用通用模板。
 >
 > 完整编排协议：`references/multi-agent-orchestration.md`（§二、§十一 3.5）。单 agent 版见同级 `../单Agent模式/07-测试能力（待扩展）.md`。
 
@@ -10,11 +10,11 @@
 |----|------|
 | 编排器 | `workflow-orchestrator`（`.agents/workflow-orchestrator.md`） |
 | 执行 agent | `test-engineer`（`.agents/test-engineer.md`，**占位，规范未定稿**） |
-| 覆盖阶段 | 独立分支 3.5（测试） |
+| 覆盖阶段 | 可选环节 3.5（⑨→⑩ 之间，测试） |
 | 核心 reference | `testing.md`（占位骨架，规则未定稿） |
 | 检查 agent | —（测试本身即质量活动） |
 | 人工 Gate | 无（但须先补全 testing.md 方可生成） |
-| 状态机 | 不进主流程 12 阶段状态机 |
+| 状态机 | 不占独立 phase：插在 ⑨→⑩ 之间，由编排器调度 test-engineer |
 
 ## 模板 A：完整版（多 Agent 编排）
 
@@ -30,7 +30,7 @@
 
 【编排指令】
 1. 先确认 `references/testing.md` 是否已定稿。未定稿则**立即停下**，列出需要我补充的规范项（各测试类型的写法与 QA Checklist），不 spawn 任何生成类任务、不套用通用模板。
-2. 仅当我已提供规范（testing.md 定稿）后，spawn `test-engineer`（.agents/test-engineer.md），dispatch 提示词注入必读 references/testing.md 与对应 QA Checklist；敏感操作（npm test / build）前先上报（§六）。
+2. 仅当我已提供规范（testing.md 定稿）后，spawn `test-engineer`（.agents/test-engineer.md），dispatch 提示词注入必读 references/testing.md 与对应 QA Checklist；敏感操作（npm test / build）前先上报（`references/cross-cutting.md` 二）。
 3. test-engineer 按规范编写并运行测试，E2E 用例可映射 PRD 的 Requirement/Scenario，视觉回归与 figma-design-constraint 还原验收互补。
 4. 完成后回报测试产物路径与结论。
 ```

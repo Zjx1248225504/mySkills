@@ -1,11 +1,12 @@
-# @command://frontend-workflow 使用说明文档
+# frontend-workflow 项目适配手册（示例项目：userlive）
 
-> 适用项目：userlive（Vue 2.6 + JavaScript + Webpack/Vue CLI + ElementUI 2 + SCSS）
+> 适用项目：userlive（Vue 2.6 + JavaScript + Webpack/Vue CLI + ElementUI 2 + SCSS）——作为**适配示例**；其他项目沿用本手册的「默认写法 → 项目写法」映射思路类推。
 > 文档目的：说明该 Skill 的调用方式、工作流，以及如何在本项目规范下正确使用。
+> 用户侧现成提示词：`技能使用提示词模板/` 目录（单 Agent 01~10 / 多 Agent 01~09 + 00-模板骨架），替换 `{{...}}` 占位符即可粘贴触发。
 
 ## 一、Skill 是什么
 
-`frontend-workflow` 是一个**单一入口**的前端开发工作流 Skill，把原本分散的 4 个子能力合并为一个目录（位于 `~/.codebuddy/skills/frontend-workflow-skills/`）。它自身**只做三件事**：
+`frontend-workflow` 是一个**单一入口**的前端开发工作流 Skill，把原本分散的 4 个子能力合并为一个目录（旧合集名 `frontend-workflow-skills` 已废弃，现名 `frontend-workflow`）。它自身**只做三件事**：
 
 1. **解读意图**：判断任务范围、技术栈、起止阶段。
 2. **按阶段调度**：命中分支后 `Read` 对应 `references/*.md` 再执行（规则正文不内联）；多 agent 模式下由编排器 spawn `.agents/` 专职角色执行。
@@ -16,27 +17,28 @@
 目录结构：
 
 ```
-frontend-workflow-skills/
+frontend-workflow/
 ├── SKILL.md                         # 路由层/编排器（触发条件 + 意图解读 + 阶段调度 + 多 agent 编排 + 章节指针）
 ├── README.md                        # 能力索引与安装说明
 ├── .agents/                         # 多 agent 角色定义（可选编排模式）
 │   ├── workflow-orchestrator.md     # 编排器：调度 / 人工 Gate / 状态推进 / 敏感操作统一询问
 │   ├── figma-restorer.md            # Figma 还原（阶段②）
-│   ├── prd-analyst.md               # 需求分析/PRD（阶段⑤）
+│   ├── prd-analyst.md               # 需求分析/PRD（阶段⑤；⑤a 由编排器先行确认）
 │   ├── api-contractor.md            # 接口契约（阶段⑦b⑦c）
-│   ├── frontend-implementer.md      # 工程实现（阶段⑧⑨）
+│   ├── frontend-implementer.md      # 工程实现（阶段⑧a⑧⑨）
 │   ├── qa-reviewer.md               # 只读检查（阶段③⑥⑩）
 │   ├── tapd-bugfixer.md             # TAPD 缺陷修复（独立分支 3.6）
-│   └── test-engineer.md             # 测试（独立分支 3.5，占位）
-└── references/
-    ├── figma-design-constraint.md   # ① Figma 像素级还原约束
-    ├── prototype-to-openspec-prd.md     # ② 原型（Figma / .md）→ OpenSpec PRD
-    ├── frontend-engineering-standards.md  # ③ 前端工程通用规范
-    ├── api-definition-generation.md # ④ Swagger/OpenAPI → 前端接口定义自动生成
-    ├── testing.md                   # ⑤ 测试能力（占位，待扩展）
-    ├── tapd-bugfix-workflow.md      # ⑥ TAPD 缺陷修复 5 阶段核心流程（独立分支）
-    ├── multi-agent-orchestration.md # ⑦ 多 agent 编排协议（角色/映射/上下文/状态机/敏感操作）
-    ├── fw-dev-spec.md               # ⑧ 原型 → 开发计划活文档（独立分支 3.7）
+│   └── test-engineer.md             # 测试（可选环节 3.5，占位）
+└── references/                      # 领域规则正文（按需 Read）
+    ├── figma-design-constraint.md   # 3.1 Figma 像素级还原约束
+    ├── prototype-to-openspec-prd.md     # 3.2 原型（Figma / .md）→ OpenSpec PRD
+    ├── frontend-engineering-standards.md  # 3.3 前端工程通用规范
+    ├── api-definition-generation.md # 3.4 Swagger/OpenAPI → 前端接口定义自动生成
+    ├── testing.md                   # 3.5 测试能力（可选环节，占位，待扩展）
+    ├── tapd-bugfix-workflow.md      # 3.6 TAPD 缺陷修复 5 阶段核心流程（独立分支）
+    ├── multi-agent-orchestration.md # 3.8 多 agent 编排协议（角色/映射/上下文/状态机/敏感操作）
+    ├── fw-dev-spec.md               # 3.7 原型 → 开发计划活文档（独立分支）
+    ├── cross-cutting.md             # 横切共享块（安全硬约束 + 敏感操作清单 + 只读白名单）
     ├── tapd-tool-params.md          # TAPD MCP 工具参数速查
     ├── tapd-grouping-rules.md       # 缺陷分组判定规则
     └── tapd-plan-template.md        # 活文档修复计划模板
@@ -44,9 +46,13 @@ frontend-workflow-skills/
     ├── extract_workspace_id.py      # 从 TAPD 实体 ID 提取 workspace_id
     ├── workflow-state-utils.cjs     # 多 agent 状态机公共工具
     ├── create-fw-workflow.cjs       # 初始化多 agent 工作流
-    ├── validate-fw-phase-gate.cjs   # 阶段门控验证
-    ├── advance-fw-phase.cjs         # 阶段推进（返回 nextAgent）
+    ├── validate-fw-phase-gate.cjs   # 阶段门控验证（含 Gate 强校验）
+    ├── advance-fw-phase.cjs         # 阶段推进（返回 nextAgent，不自动置位 Gate）
     ├── rollback-fw-phase.cjs        # 阶段回退（返工，仅后向）
+    ├── set-fw-gate.cjs              # 人工 Gate 显式置位
+    ├── skip-fw-phase.cjs            # 阶段显式跳过（biz-doc=skip）
+    ├── finish-fw-workflow.cjs       # 提前完成收尾
+    ├── smoke-fw-scripts.cjs         # 状态机脚本冒烟测试
     └── sync-fw-openspec.cjs         # fw-dev-spec 活文档 ↔ OpenSpec 关联：init/sync/check（可选关联模式）
 ```
 
@@ -71,14 +77,14 @@ frontend-workflow-skills/
 当任务为"端到端还原设计稿并实现业务"时，Skill 按固定顺序推进：
 
 ② 生成静态页面  → ③ 检查(Agent只读) → ④ **人工验收**【Gate】
-→ ⑤ 生成 OpenSpec PRD → ⑥ 检查 → ⑦ **人工确认需求**【Gate】
+→ ⑤ 生成业务文档（⑤a 确认方案：OpenSpec PRD 或 fw-dev-spec 活文档）→ ⑥ 检查 → ⑦ **人工确认需求**【Gate】
 → ⑦b⑦c 接口定义生成+人工验收(Swagger→函数/类型)【Gate】
 → ⑧ 设计桥梁(组件树/状态/数据流) → ⑨ 生成业务逻辑 → ⑩ 检查 → ⑪ **人工验收业务**【Gate】
 → ⑫ **终验**【Gate】
 
 关键协作机制：
 - **检查 Agent 只读不写**，输出结构化偏差报告，单环节最多回流 **3 次**，超出转"人工介入"。
-- **人工 Gate（④⑤a⑦b⑦c⑧a⑪⑫）不可跳过**：即使检查通过，也必须暂停请用户确认。
+- **人工 Gate（④⑤a⑦⑦c⑧a⑪⑫）不可跳过**：即使检查通过，也必须暂停请用户确认（多 agent 模式下由编排器 `set-fw-gate.cjs` 置位后再推进）。
 - **可跳过阶段**：如已有静态页面则可跳过 ②③，但须在"意图解读"阶段与用户确认并记录。
 
 偏差报告格式（强制）：
@@ -198,4 +204,4 @@ Skill 的默认示例多为 **Vue3 + TypeScript**，与本项目的实际栈不�
 
 - 信息不足（接口契约未知、字段含义歧义、缺失关键状态设计、技术方案有分歧）时 **必须停止并询问用户，严禁猜测**。
 - 不确定项在文档中用 `> ⚠️ 待确认：...` 显式标记，确认后移除。
-- 不跳过人工 Gate（④⑤a⑦b⑦c⑧a⑪⑫）；不自行扩展阶段顺序；安全规则为硬约束。
+- 不跳过人工 Gate（④⑤a⑦⑦c⑧a⑪⑫）；不自行扩展阶段顺序；安全规则为硬约束（`references/cross-cutting.md` 一）。
