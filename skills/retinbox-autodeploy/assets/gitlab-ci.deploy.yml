@@ -1,0 +1,50 @@
+# 热铁盒网页托管 · 推送即部署（GitLab CI 模板）
+#
+# 用法：
+#   1. 复制到仓库根 .gitlab-ci.yml（若已有该文件，把 deploy job 合并进去并调整 stages）
+#   2. 替换 <SITE> / <OUTDIR> / <BUILD_SCRIPT>
+#   3. 在项目 Settings → CI/CD → 变量 → 添加变量：
+#        键 = RTH_API_KEY，值 = 热铁盒管理页生成的 API 密钥
+#        勾选 Masked（避免日志泄漏）；勾选 Protected 时注意只有受保护分支的流水线能读到
+#   4. 推送到目标分支即触发
+#
+# ⚠️ 实测状态：本模板按 GitLab CI 官方语法书写，**未在真实 CI 上运行过**。
+#
+# 为什么要自己装 Deno：部署 CLI 是 Deno 脚本，官方 deno 镜像里没有 Node/pnpm，
+# 而 CLI 需要调用包管理器装依赖并构建，所以用 node 镜像 + 装 Deno 更稳。
+
+stages:
+  - deploy
+
+deploy:retinbox:
+  stage: deploy
+  image: node:22
+
+  variables:
+    # CLI 从环境变量读密钥；值来自项目的 CI/CD 变量（同名即可，这里显式透传更直观）
+    RTH_API_KEY: $RTH_API_KEY
+    # 需要时也可把站点与目录提成变量，便于多环境复用同一条流水线
+    # RTH_SITE: my-site
+    # RTH_OUTDIR: dist
+
+  before_script:
+    # 安装 Deno ≥ 2.8（官方安装脚本，装到 $HOME/.deno）
+    - curl -fsSL https://deno.land/install.sh | sh
+    - export PATH="$HOME/.deno/bin:$PATH"
+    - deno --version
+    # 依赖安装：CI 里用 frozen 版本锁定（CLI 自己也会装一遍，这里只为让构建更快）
+    - npm install --no-audit --no-fund
+
+  script:
+    # 方式一（推荐）：复用 package.json 里的 deploy 脚本
+    - export PATH="$HOME/.deno/bin:$PATH" && npm run deploy
+
+    # 方式二：直接写全参数（二选一）
+    # - export PATH="$HOME/.deno/bin:$PATH" && deno -Ar https://host.retiehe.com/cli deploy --site <SITE> --build <BUILD_SCRIPT> --outdir <OUTDIR>
+
+    # 可选：上线校验
+    # - node path/to/retinbox-autodeploy/scripts/verify-deploy.mjs --url https://<SITE>/ --dist <OUTDIR>
+
+  rules:
+    # 只在默认分支推送时部署；需要手动触发时在网页上 Run pipeline
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

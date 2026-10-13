@@ -1,0 +1,57 @@
+# 热铁盒网页托管 · 推送即部署（Gitee Go 骨架）
+#
+# ⚠️⚠️ 重要：本文件是**骨架 + 待校准说明**，不是可直接运行的流水线。
+#
+# 原因：热铁盒官方文档只说明了「在哪里配置 RTH_API_KEY 变量」，
+#       并没有给出 Gitee Go 流水线文件的目录/字段规范；Gitee Go 的 YAML 结构
+#       属于 Gitee 自身的文档范畴。因此**不要盲目照抄本文件**，请：
+#         1) 先按下面「网页端配置步骤」把变量配好；
+#         2) 在 Gitee 仓库里打开「流水线」页面，参考 Gitee Go 官方语法生成/编辑流水线，
+#            或直接在网页端用可视化编辑器配置一条命令（见「等价的最小做法」）；
+#         3) 用一次真实提交验证后再固化成本文件。
+#
+# ── 网页端配置步骤（来自热铁盒官方文档，逐字） ──────────────────────────
+#   1. 打开项目页面，点击「流水线」标签页并选择「开通 Gitee Go」按钮。
+#      若提示创建默认流水线，请选择「不创建」。
+#   2. 接着，在「流水线」>「通用变量」页面点击「添加变量」。
+#   3. 在「变量名称」字段中输入 RTH_API_KEY，类型选择「文本」，
+#      在「默认值」字段粘贴您的 API 密钥，然后点击「确认」。
+#
+# ── 等价的最小做法（推荐先用这条跑通，再考虑写 YAML） ──────────────────
+#   流水线需要做的只有三件事（与 GitHub / GitLab 两套模板完全一致）：
+#     1) 准备运行环境：Deno ≥ 2.8 + 项目所需的 Node/包管理器
+#     2) 安装项目依赖（可选，CLI 自己也会装）
+#     3) 执行同一条部署命令（密钥自动从通用变量 RTH_API_KEY 注入）：
+#          npm run deploy
+#        或
+#          deno -Ar https://host.retiehe.com/cli deploy \
+#            --site <SITE> --build <BUILD_SCRIPT> --outdir <OUTDIR>
+#   在 Gitee Go 的可视化流水线里，把第 3 步作为「执行命令」步骤填入即可。
+#
+# ── 结构参考（字段名需按 Gitee Go 文档校准，勿直接使用） ────────────────
+# name: deploy-to-retinbox
+# displayName: 部署到热铁盒
+# triggers:
+#   push:
+#     branches:
+#       include:
+#         - master
+# variables:
+#   RTH_API_KEY: ${RTH_API_KEY}     # 引用「通用变量」，注意不要写死明文
+# stages:
+#   - stage: build-and-deploy
+#     jobs:
+#       - job: deploy
+#         displayName: 构建并部署
+#         steps:
+#           - step: setup
+#             name: 安装 Deno
+#             script: |
+#               curl -fsSL https://deno.land/install.sh | sh
+#               export PATH="$HOME/.deno/bin:$PATH"
+#               deno --version
+#           - step: deploy
+#             name: 构建并部署
+#             script: |
+#               export PATH="$HOME/.deno/bin:$PATH"
+#               npm run deploy

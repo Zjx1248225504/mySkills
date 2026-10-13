@@ -1,0 +1,68 @@
+# 热铁盒网页托管 · 推送即部署（GitHub Actions 模板）
+#
+# 用法：
+#   1. 复制到仓库的 .github/workflows/deploy.yml
+#   2. 把下面的 <SITE> / <OUTDIR> / <BUILD_SCRIPT> 换成自己的取值
+#      （--site 用免费域名时填子域名部分；--outdir 相对仓库根）
+#   3. 在 GitHub 仓库 Settings → Secrets and variables → Actions → New repository secret
+#      添加名为 RTH_API_KEY 的密钥（值 = 热铁盒管理页生成的 API 密钥）
+#   4. 推送到目标分支即触发
+#
+# ⚠️ 实测状态：本模板按 GitHub Actions 官方语法书写，**未在真实 CI 上运行过**。
+#    首次提交后请查看 Actions 日志确认；构建/上传行为与本地 `pnpm run deploy` 一致。
+
+name: Deploy to Retinbox
+
+on:
+  push:
+    branches: [main] # 换成你的目标分支（常见：main / master / dev）
+  workflow_dispatch: # 允许在网页上手动触发
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── 包管理器：按项目实际情况保留其一 ─────────────────────────────
+      # pnpm 项目保留下面两步；npm 项目删掉 pnpm/action-setup 并把 cache 改成 npm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # ── 部署 CLI 的运行环境：Deno ≥ 2.8 ──────────────────────────────
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # 先装依赖再做缓存友好的复用；部署 CLI 自己也会装一遍（幂等）
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 方式一（推荐）：复用项目里的 deploy 脚本，参数集中在一处
+      - name: Deploy
+        env:
+          RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+        run: pnpm run deploy # 注意是 run deploy；直接 pnpm deploy 会命中 pnpm 内建同名命令
+
+      # 方式二：不依赖 package.json 脚本，直接写全参数（二选一，删掉上面那步）
+      # - name: Deploy (inline)
+      #   env:
+      #     RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+      #   run: >
+      #     deno -Ar https://host.retiehe.com/cli deploy
+      #     --site <SITE> --build <BUILD_SCRIPT> --outdir <OUTDIR>
+
+      # 可选：上线校验（零依赖，比对线上产物与本地构建结果）
+      # - name: Verify deployment
+      #   run: node path/to/retinbox-autodeploy/scripts/verify-deploy.mjs --url https://<SITE>/ --dist <OUTDIR>
