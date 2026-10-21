@@ -4,3 +4,6 @@ frontend-workflow-skills.zip
 # ===== 工具工作目录（临时） =====
 .workbuddy/
 .codebuddy/
+
+# ===== 已独立为单独仓库的 skill（避免被当作 gitlink 纳入） =====
+skills/icon-font-builder/

@@ -8,6 +8,25 @@
 - `README.md` 顶部的版本号展示需与 `SKILL.md` 保持同步（仅展示，不另立来源）。
 - 变更类型：新增（Added）/ 修改（Changed）/ 修复（Fixed）。
 
+## [1.3.0] - 2026-09-10
+
+### Added
+- **测试能力（3.5）正式定稿**：`references/testing.md` 从占位骨架重写为正式规则——测试策略与四类测试规范（单元 / 组件 / E2E / 视觉回归）、**测试用例生成两段式**（业务文档 → Markdown 用例文档 → 内嵌人工 Gate 审阅 → 可执行代码）、QA Checklist 与边界情况处理。
+- **Playwright 执行层整合**（复制自 webapp-testing skill，保持「一次安装」自包含）：新增 `scripts/testing/with_server.py`（服务器生命周期编排，多 server 支持）与 `scripts/testing/examples/`（元素发现 / 静态页自动化 / console 捕获）；testing.md 第五章固化决策树、侦察后行动模式（先 `networkidle` 再探查 DOM）与脚本黑盒原则。
+- **完成前验证铁律**（整合自 verification-before-completion skill）：`references/cross-cutting.md` 新增第三章「完成前验证铁律」——Iron Law / 5 步 Gate 函数 / 断言-证据对照表 / Red Flags 拦截；test-engineer、qa-reviewer、tapd-bugfixer、workflow-orchestrator 四角色共享引用（只读白名单章节顺延为第四章，相关引用已同步）。
+- **test-engineer 角色转正**：`.agents/test-engineer.md` 从占位角色重写为正式角色（两段式流程 + 强制 Checkpoint）；`qa-reviewer` / `tapd-bugfixer` / `workflow-orchestrator` 增量补铁律引用与证据核验职责。
+- 新增提示词模板：`单Agent模式/07-测试与用例生成.md` 与 `多Agent模式/07-测试与用例生成-多Agent.md`（替代原 07 占位模板），模板 README 索引同步。
+- `frontend-workflow-usage.md` 新增 5.5 测试分支：Vue2.6 项目测试栈映射（Jest + @vue/test-utils v1）与生成后检查清单。
+- README 前置依赖表新增 3.5 分支依赖（Python 3 + playwright）。
+- **全局追问协议 grilling（3.10）**（整合自 grill-me/grilling skill 方法论）：新增 `references/grilling.md`——设计树 / Frontier 轮次机制 / 轮次格式规范（❓逐题编号 + ➡️每题推荐答案）/ 收敛护栏（每轮 ≤4 问、同一决策点最多追问 2 轮、超限降级「剩余假设清单」一次确认）/ 职责分离（事实 agent 自查、决策用户拍板）/ 九处工作流接入点清单（2.1 意图解读、2.3 人工 Gate、各内嵌 Gate、角色不确定上报、边界不确定处理）。
+- 新增提示词模板 `单Agent模式/11-需求拷问澄清.md`（**开工前置**，可先于 01 使用；澄清产出共识清单后接对应 01~10 模板执行），模板 README 索引与占位符表同步（新增 `{{task_desc}}`）。
+
+### Changed
+- `SKILL.md`：version 1.2.0 → 1.3.0；description 去「测试能力（待扩展）」补「生成测试用例 / 自动化测试」触发词；一、2.2b、3.5 索引改为正式规则描述。
+- `references/multi-agent-orchestration.md`：角色表 test-engineer 行与 §十一 3.5 段落去占位表述，明确两段式 + 内嵌用例审阅 Gate（不占状态机 phase，状态机脚本不变）。
+- **grilling 全局接入**（version 保持 1.3.0，按用户指定并入本条目）：`SKILL.md` 2.1 意图解读升级为 Frontier 轮次协议引用、2.3 人工 Gate 格式新增「建议 ➡️」字段、章节索引新增 3.10、description 补「需求拷问/追问澄清/grill」触发词；`multi-agent-orchestration.md` §八 dispatch 约束块与 §9.5 待确认项 schema 扩展为 `{id, question, options, recommendation, resolved, source}`；`.agents/workflow-orchestrator.md`（意图解读 + 待确认项管理）与 `.agents/tapd-bugfixer.md`（Gate 话术）接入协议；`references/testing.md` 2.4 与 `references/fw-dev-spec.md` 第八章 Gate 提问统一引用协议格式；`frontend-workflow-usage.md` 能力表新增 3.10 行并新增 5.8 使用要点。
+- 测试定位保持「主流程可选环节（⑨→⑩ 之间，test-engineer 执行）」，状态机 phase 表与 smoke 脚本未改动（grilling 属编排层行为，不新增 phase）。
+
 ---
 
 ## [1.2.0] - 2026-08-15

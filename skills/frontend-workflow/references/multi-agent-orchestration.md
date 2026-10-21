@@ -32,7 +32,7 @@
 | `frontend-implementer.md` | 工程实现 | ⑧a⑧⑨ | `frontend-engineering-standards.md`（第〇章+全文） | 业务逻辑代码 | 可写业务代码 |
 | `qa-reviewer.md` | 只读检查 | ③⑥⑩ | 按阶段对应 reference 的 QA/质量清单/工程硬约束 | 结构化偏差报告 | **只读，不写任何代码/文档** |
 | `tapd-bugfixer.md` | TAPD 修复 | 独立分支 3.6 | `tapd-bugfix-workflow.md` + `tapd-tool-params.md` + `tapd-grouping-rules.md` + `tapd-plan-template.md` | 修复代码 + 评论 + 状态更新 | 可写修复代码/活文档；TAPD 写操作前须询问 |
-| `test-engineer.md` | 测试 | 可选环节 ⑨→⑩（3.5，占位） | `testing.md` | 测试用例/报告（待扩展） | 规则未定稿，触发时提示先补规范 |
+| `test-engineer.md` | 测试 | 可选环节 ⑨→⑩（3.5） | `testing.md` + `cross-cutting.md`（铁律） | 测试用例文档 + 测试代码 + 执行报告 | 两段式：用例文档经内嵌人工 Gate 后才生成代码；测试命令执行前须询问 |
 
 > **⑤a 归属**：⑤a（业务文档方案确认：OpenSpec / fw-dev-spec / 跳过）是 phase 3 内的**人工 Gate，由编排器执行并置位**；prd-analyst 只负责 ⑤ 的文档生成，收到编排器传入的方案选择后执行。
 >
@@ -156,6 +156,7 @@
 ## 约束
 【横切安全硬约束】（生成类 agent 注入，见 §七）
 - 遇敏感操作先上报，不得自行执行（见 §六）
+- 遇"严禁猜测"情形（接口契约/业务规则/字段含义不明、范围歧义）：**事实先自查**，确需用户裁决的决策按 `references/grilling.md` 上报编排器（含选项与推荐答案），不得自行向用户发问、不得带假设继续执行
 - 完成后回报产物路径与关键上下文，供编排器推进状态机
 ```
 
@@ -235,9 +236,14 @@ node scripts/set-fw-gate.cjs <任务名> <gateKey> --unset # 回退返工时复�
 - `advance-fw-phase.cjs` **不自动置位** Gate；置位只有通过本脚本（或等价的人工确认记录）完成
 - 置位记录写入状态文件 `gate_<gateKey>.{value,at}` 供事后审计
 
-### 9.5 待确认项管理
+### 9.5 待确认项管理（grilling 语义）
 
-需求/方案中的模糊点写入状态文件 `pendingConfirmations[]`（`{ id, question, resolved, source }`）。`resolved=false` 存在时，门控阻断进入下一生成阶段，须用户逐项确认后由编排器置位。
+需求/方案中的模糊点写入状态文件 `pendingConfirmations[]`，schema 为 `{ id, question, options, recommendation, resolved, source }`——`question` 为决策问题，`options` 为可选项，`recommendation` 为基于已探查事实的推荐答案（承接 `references/grilling.md` 的 frontier 轮次格式）。
+
+执行规则：
+- agent 上报的不确定点由编排器登记入列（`resolved=false`）；存在未 resolved 项时门控阻断进入下一生成阶段；
+- 编排器把待确认项**凑满一轮 frontier**（每轮 ≤4 问）后统一按「❓ Q 编号 + ➡️ 推荐答案」格式问用户（格式见 grilling.md 第三章）；
+- 用户逐项确认（或整体授权默认）后由编排器置位 `resolved=true` 并回写上下文；同一决策点最多追问 2 轮，超限按 grilling.md 第四章降级为假设清单。
 
 ### 9.6 阶段回退（返工）
 
@@ -294,7 +300,7 @@ node scripts/finish-fw-workflow.cjs <任务名>
 
 - **3.6 TAPD 缺陷修复**：不进 ②~⑫ 主流程状态机。编排器路由到 tapd-bugfixer，由其对 `.bugfix-workflow/` 活文档做断点恢复，自带人工 Gate（缺陷筛选确认、验证后更新状态）。
 - **3.7 fw-dev-spec 单独触发**：作为 PRD 产出单独使用时，由 prd-analyst 执行，产物供后续 ⑧⑨ 经第〇章探测接入。
-- **3.5 测试（可选环节）**：定位为主流程可选环节，插在 ⑨→⑩ 之间，由 test-engineer 执行。`testing.md` 为占位骨架；test-engineer 触发时**提示"测试规范未定稿，需先补充 testing.md，勿套通用模板"**，不自动生成测试代码。
+- **3.5 测试（可选环节，正式）**：定位为主流程可选环节，插在 ⑨→⑩ 之间，由 test-engineer 执行，规则以 `testing.md` 为准。采用**两段式**：① 从业务文档（OpenSpec Scenario / fw_dev_spec 活文档）生成 Markdown 测试用例文档；② 经**内嵌人工 Gate（用例审阅）**确认后才生成可执行测试代码（E2E 走 `scripts/testing/` 的 Playwright 执行层）。该 Gate 为角色流程内嵌 Gate（同 ⑤a/⑧a 模式），不占状态机 phase；测试命令执行属敏感操作，须先上报编排器询问；"测试通过"断言受 `cross-cutting.md` 三（完成前验证铁律）约束。
 
 ---
 

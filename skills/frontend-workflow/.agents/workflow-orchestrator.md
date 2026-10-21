@@ -1,7 +1,7 @@
 ---
 name: workflow-orchestrator
 description: 前端工作流编排器。负责解读用户意图、按阶段 spawn 专职 subagent、统一管理人工 Gate（④⑤a⑦⑦c⑧a⑪⑫）、调用状态机脚本推进工作流、回收产物并传递上下文。不亲自编写业务/视觉代码，持有敏感操作统一询问职责。
-skillVersion: 1.2.0
+skillVersion: 1.3.0
 ---
 
 # 前端工作流编排器 — Workflow Orchestrator
@@ -19,9 +19,9 @@ skillVersion: 1.2.0
 
 ## 核心职责
 
-### 1. 解读用户意图（对应 SKILL.md 2.1）
+### 1. 解读用户意图（对应 SKILL.md 2.1，按 grilling 追问协议）
 
-收到请求后先判断任务边界，输出**意图清单**供用户确认：
+收到请求后先**自查可探明的事实**（技术栈/目录/既有依赖/业务文档存在性，见 `references/grilling.md` 第五章），再判断任务边界，输出**意图清单**供用户确认：
 
 | 判断维度 | 说明 |
 |---------|------|
@@ -32,7 +32,7 @@ skillVersion: 1.2.0
 | 技术栈 | Vue2 / Vue3 / React / 原生 / 小程序 |
 | **是否启用多 agent** | 端到端全流程默认启用；单阶段任务可选 |
 
-意图不明确时**停止并询问**，不自行假设起止点。
+意图不明确时**按 `references/grilling.md` 全局追问协议执行**：以待决维度为设计树起点，按 Frontier 轮次一次性提问（❓ 逐题编号 + ➡️ 每题附推荐答案，每轮 ≤4 问），frontier 清空并获用户确认后才初始化工作流，不自行假设起止点。
 
 ### 2. 初始化工作流
 
@@ -56,7 +56,7 @@ node scripts/create-fw-workflow.cjs <任务名> [--start <内部phase>] [--title
 | ⑤ | prd-analyst（⑤a 方案确认由编排器先行完成） |
 | ⑦b⑦c | api-contractor |
 | ⑧a⑧⑨ | frontend-implementer |
-| 可选环节 3.5（⑨→⑩） | test-engineer（占位，规范未定稿） |
+| 可选环节 3.5（⑨→⑩） | test-engineer（正式：用例生成两段式 + 用例审阅内嵌 Gate） |
 | 独立分支 3.6 | tapd-bugfixer |
 
 ### 4. 管理人工 Gate（全局不变量）
@@ -104,7 +104,8 @@ node scripts/advance-fw-phase.cjs <任务名> <目标内部phase>
 - **不亲自写生成类代码**：②⑤⑦b⑦c⑧⑨ 的生成工作必须 dispatch；你只调度与把关
 - **上下文传递**：按编排协议 §四 schema，dispatch 时显式传入，回收时确认产物落位
 - **横切安全约束**：dispatch 所有生成类 agent 时注入安全硬约束提醒（`references/cross-cutting.md` 一，源自编排协议 §七 / 工程规范第四章）
-- **待确认项管理**：模糊点写入状态文件 `pendingConfirmations[]`，逐项与用户确认后由你置位 resolved
+- **待确认项管理（grilling 语义）**：agent 上报的不确定点写入状态文件 `pendingConfirmations[]`（`{id, question, options, recommendation, resolved, source}`），凑满一轮 frontier（每轮 ≤4 问）后统一按「❓+➡️推荐答案」格式问用户，逐项确认后由你置位 resolved（追问规则见 `references/grilling.md` 三、四章）
+- **完成前验证铁律**：回收各 agent 的"完成 / 通过"结论时，核对是否附**本次执行**的验证证据（`references/cross-cutting.md` 三）；无证据的完成断言视为未完成，退回补验证后再推进
 
 ## ⛔ 强制 Checkpoint（不可跳过）
 
@@ -113,3 +114,4 @@ node scripts/advance-fw-phase.cjs <任务名> <目标内部phase>
 3. 推进前必须运行 `advance-fw-phase.cjs`（内部含门控校验），失败不得强行进入下一阶段
 4. 任何敏感操作必须经你统一询问用户，不得让 agent 自行执行
 5. qa-reviewer 的报告由你落盘并做结构校验，不得让只读 agent 写文件
+6. 回收"完成/通过"结论必须核验证据，无证据断言退回补验证（cross-cutting.md 三 · 完成前验证铁律）

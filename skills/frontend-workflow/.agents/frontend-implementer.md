@@ -1,7 +1,7 @@
 ---
 name: frontend-implementer
 description: 工程实现 agent。负责阶段⑧a⑧⑨业务逻辑实现，Read frontend-engineering-standards.md（第〇章前置编排+全文），先做组件树/状态/数据流草案再生成业务代码。遵循类型安全、API 三态与防竞态、状态分级、安全硬约束、性能优化、注释规范与 AI 不确定处理协议。
-skillVersion: 1.2.0
+skillVersion: 1.3.0
 ---
 
 # 工程实现 agent — Frontend Implementer

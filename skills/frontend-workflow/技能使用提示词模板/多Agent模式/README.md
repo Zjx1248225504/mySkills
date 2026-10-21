@@ -23,7 +23,7 @@
 | [04-开发计划活文档-多Agent.md](./04-开发计划活文档-多Agent.md) | 原型 → 开发计划活文档（⑤ / 3.7） | `prd-analyst` | 可选 |
 | [05-Swagger接口定义生成-多Agent.md](./05-Swagger接口定义生成-多Agent.md) | Swagger → 前端接口定义（⑦b⑦c） | `api-contractor` | 可选 |
 | [06-业务文档接入与前端工程实现-多Agent.md](./06-业务文档接入与前端工程实现-多Agent.md) | 业务文档接入 + 工程实现（⑧a⑧⑨） | `frontend-implementer` | 可选 |
-| [07-测试能力（待扩展）-多Agent.md](./07-测试能力（待扩展）-多Agent.md) | 测试（独立分支 3.5） | `test-engineer`（占位，规范未定稿） | 占位 |
+| [07-测试与用例生成-多Agent.md](./07-测试与用例生成-多Agent.md) | 测试与用例生成（可选环节 3.5） | `test-engineer`（两段式：用例文档→内嵌 Gate→代码） | 可选（粘贴即用） |
 | [08-端到端全流程-多Agent.md](./08-端到端全流程-多Agent.md) | 原型 → 交付 全链路（②~⑫） | 编排器按阶段调度全部角色 | 启用（默认多 agent） |
 | [09-TAPD缺陷修复-多Agent.md](./09-TAPD缺陷修复-多Agent.md) | TAPD 缺陷修复（独立分支 3.6） | `tapd-bugfixer` | 可选（默认单 agent，追加触发句后启用） |
 
