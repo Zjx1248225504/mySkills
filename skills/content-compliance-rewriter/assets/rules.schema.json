@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://my-skills.local/content-compliance-rewriter/rules.schema.json",
+  "title": "Content Compliance Rule Pack",
+  "description": "内容合规降敏替换规则包。字段语义见 references/rule-schema.md。",
+  "type": "object",
+  "required": ["schemaVersion", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [1],
+      "description": "规则包版本，目前仅支持 1"
+    },
+    "extends": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "被继承的规则包路径，相对本文件所在目录"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "language": { "type": "string", "default": "zh-CN" },
+        "profile": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "题材/风格叠加键，决定 styles 与 profiles 是否生效"
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": { "$ref": "#/definitions/strategy" },
+        "maskChar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1,
+          "description": "遮盖字符，取第一个字符重复「命中字符数」次"
+        },
+        "priority": { "type": "integer" },
+        "ignoreSpaces": { "type": "boolean", "default": true },
+        "rewriteMarker": { "type": "string", "minLength": 1 }
+      }
+    },
+    "whitelist": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/whitelistEntry" }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/rule" }
+    }
+  },
+  "definitions": {
+    "strategy": {
+      "type": "string",
+      "enum": ["mask", "replace", "alternatives", "rewrite", "keep"]
+    },
+    "matchType": {
+      "type": "string",
+      "enum": ["literal", "regex"]
+    },
+    "whitelistEntry": {
+      "type": "object",
+      "required": ["pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/definitions/matchType" },
+        "reason": { "type": "string" },
+        "profiles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "category", "pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._:-]+$",
+          "description": "全局唯一 id；extends 合并时同 id 由子包整体覆盖"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "分类键：violence/gore/sexual/insult/horror/advertising/platform 或自定义"
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 2
+        },
+        "type": { "$ref": "#/definitions/matchType" },
+        "pattern": { "type": "string", "minLength": 1 },
+        "variants": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "仅 literal：等价写法（繁体、异体、带空格）"
+        },
+        "profiles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "strategy": { "$ref": "#/definitions/strategy" },
+        "replacement": { "type": "string" },
+        "alternatives": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "styles": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "priority": { "type": "integer" },
+        "enabled": { "type": "boolean", "default": true },
+        "wordBoundary": {
+          "type": ["boolean", "null"],
+          "default": null,
+          "description": "null 表示自动：纯 ASCII 模式强制词边界"
+        },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

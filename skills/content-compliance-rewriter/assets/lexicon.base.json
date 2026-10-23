@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "name": "内置基础词库（示例规模）",
+    "language": "zh-CN",
+    "profile": [],
+    "description": "起步用分类词库。生产请整体替换为团队/平台正式词库；不包含政治、宗教、法律类词条。"
+  },
+  "defaults": {
+    "strategy": "replace",
+    "maskChar": "*",
+    "priority": 50,
+    "ignoreSpaces": true,
+    "rewriteMarker": "【待改写】"
+  },
+  "whitelist": [
+    { "pattern": "杀死癌细胞", "type": "literal", "reason": "医学术语" },
+    { "pattern": "杀菌", "type": "literal", "reason": "日常用语，非暴力" },
+    { "pattern": "垃圾分类", "type": "literal", "reason": "环保语境" },
+    { "pattern": "垃圾回收", "type": "literal", "reason": "技术语境" },
+    { "pattern": "垃圾桶", "type": "literal", "reason": "日常物品" },
+    { "pattern": "绝对值", "type": "literal", "reason": "数学术语" },
+    { "pattern": "《白痴》", "type": "literal", "reason": "作品名" },
+    { "pattern": "智力障碍", "type": "literal", "reason": "医学/公益语境" }
+  ],
+  "rules": [
+    {
+      "id": "violence.kill.01",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "杀死",
+      "strategy": "replace",
+      "replacement": "了结",
+      "styles": { "xuanhuan": "斩落", "urban": "做掉", "suspense": "除掉", "history": "殒命" },
+      "priority": 60,
+      "note": "保留致死强度；按题材选择世界观内的表达"
+    },
+    {
+      "id": "violence.kill.02",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "杀掉",
+      "strategy": "replace",
+      "replacement": "除掉",
+      "priority": 60,
+      "note": "保持动作指向，不弱化为伤害"
+    },
+    {
+      "id": "violence.kill.03",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "宰了",
+      "strategy": "replace",
+      "replacement": "收拾",
+      "priority": 60,
+      "note": "口语化威胁，保留语气"
+    },
+    {
+      "id": "violence.kill.04",
+      "category": "violence",
+      "severity": 4,
+      "pattern": "砍死",
+      "strategy": "alternatives",
+      "alternatives": ["放倒", "制服"],
+      "priority": 60,
+      "note": "避免刀械致死画面，保留结果"
+    },
+    {
+      "id": "violence.kill.05",
+      "category": "violence",
+      "severity": 4,
+      "pattern": "捅死",
+      "strategy": "alternatives",
+      "alternatives": ["放倒", "重创"],
+      "priority": 60,
+      "note": "保留伤害结果，弱化凶器细节"
+    },
+    {
+      "id": "violence.stab.01",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "捅进",
+      "strategy": "replace",
+      "replacement": "没入",
+      "priority": 55,
+      "note": "刀锋动作的自然表达"
+    },
+    {
+      "id": "violence.chop.01",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "砍下",
+      "strategy": "replace",
+      "replacement": "劈落",
+      "priority": 55,
+      "note": "保留动作方向"
+    },
+    {
+      "id": "violence.blow.01",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "打爆",
+      "strategy": "replace",
+      "replacement": "击溃",
+      "priority": 50,
+      "note": "战斗场景弱化肢解联想"
+    },
+    {
+      "id": "violence.choke.01",
+      "category": "violence",
+      "severity": 3,
+      "pattern": "掐住",
+      "strategy": "replace",
+      "replacement": "扣住",
+      "priority": 50,
+      "note": "保留控制动作"
+    },
+    {
+      "id": "violence.throat.01",
+      "category": "violence",
+      "severity": 4,
+      "pattern": "割喉",
+      "strategy": "replace",
+      "replacement": "锁喉",
+      "priority": 60,
+      "note": "保留致命威胁，去掉割裂画面"
+    },
+    {
+      "id": "gore.corpse.01",
+      "category": "gore",
+      "severity": 3,
+      "pattern": "尸体",
+      "strategy": "alternatives",
+      "alternatives": ["遗骸", "倒下的身体"],
+      "priority": 65,
+      "note": "仍表明死亡，避免直白尸体描写"
+    },
+    {
+      "id": "gore.corpse.02",
+      "category": "gore",
+      "severity": 3,
+      "pattern": "尸首",
+      "strategy": "replace",
+      "replacement": "遗骸",
+      "priority": 65,
+      "note": "同 corpse.01，保持全书一致"
+    },
+    {
+      "id": "gore.blood.01",
+      "category": "gore",
+      "severity": 3,
+      "pattern": "血泊",
+      "strategy": "replace",
+      "replacement": "深色水痕",
+      "priority": 65,
+      "note": "保留现场感，降低血腥度"
+    },
+    {
+      "id": "gore.blood.02",
+      "category": "gore",
+      "severity": 3,
+      "pattern": "血迹",
+      "strategy": "replace",
+      "replacement": "暗色痕迹",
+      "priority": 60,
+      "note": "保留线索属性，方便推理情节"
+    },
+    {
+      "id": "gore.blood.03",
+      "category": "gore",
+      "severity": 4,
+      "pattern": "血肉模糊",
+      "strategy": "replace",
+      "replacement": "一片狼藉",
+      "priority": 70,
+      "note": "去掉具体创口描写"
+    },
+    {
+      "id": "gore.blood.04",
+      "category": "gore",
+      "severity": 4,
+      "pattern": "血流成河",
+      "strategy": "replace",
+      "replacement": "满目疮痍",
+      "priority": 70,
+      "note": "保留惨烈程度，去掉血量意象"
+    },
+    {
+      "id": "gore.blood.05",
+      "category": "gore",
+      "severity": 4,
+      "pattern": "血肉横飞",
+      "strategy": "replace",
+      "replacement": "一片混乱",
+      "priority": 70,
+      "note": "战斗场面降级"
+    },
+    {
+      "id": "gore.head.01",
+      "category": "gore",
+      "severity": 4,
+      "pattern": "爆头",
+      "strategy": "replace",
+      "replacement": "命中要害",
+      "priority": 70,
+      "note": "保留击杀结果，去掉画面"
+    },
+    {
+      "id": "gore.intestine.01",
+      "category": "gore",
+      "severity": 5,
+      "pattern": "肠子流了一地",
+      "strategy": "rewrite",
+      "replacement": "场面惨烈",
+      "priority": 80,
+      "note": "词级替换无法保留画面逻辑，必须整句改写"
+    },
+    {
+      "id": "gore.dismember.01",
+      "category": "gore",
+      "severity": 5,
+      "pattern": "分尸",
+      "strategy": "rewrite",
+      "replacement": "处理现场",
+      "priority": 80,
+      "note": "涉及具体毁尸过程，交 L3 处理"
+    },
+    {
+      "id": "gore.dismember.02",
+      "category": "gore",
+      "severity": 5,
+      "pattern": "碎尸",
+      "strategy": "rewrite",
+      "replacement": "清理现场",
+      "priority": 80,
+      "note": "同上，禁止词级硬替"
+    },
+    {
+      "id": "sexual.intimacy.01",
+      "category": "sexual",
+      "severity": 3,
+      "pattern": "做爱",
+      "strategy": "replace",
+      "replacement": "亲近",
+      "priority": 60,
+      "note": "留白处理，保留关系推进"
+    },
+    {
+      "id": "sexual.intimacy.02",
+      "category": "sexual",
+      "severity": 3,
+      "pattern": "发生关系",
+      "strategy": "replace",
+      "replacement": "走近彼此",
+      "priority": 60,
+      "note": "保留关系变化的信息"
+    },
+    {
+      "id": "sexual.nude.01",
+      "category": "sexual",
+      "severity": 3,
+      "pattern": "赤裸",
+      "strategy": "replace",
+      "replacement": "未着寸缕",
+      "priority": 55,
+      "note": "保留状态，去掉直白描写"
+    },
+    {
+      "id": "sexual.nude.02",
+      "category": "sexual",
+      "severity": 3,
+      "pattern": "裸露",
+      "strategy": "replace",
+      "replacement": "未着寸缕",
+      "priority": 55,
+      "note": "同 nude.01，统一用词"
+    },
+    {
+      "id": "sexual.body.01",
+      "category": "sexual",
+      "severity": 3,
+      "pattern": "乳房",
+      "strategy": "replace",
+      "replacement": "胸前",
+      "priority": 55,
+      "note": "去掉器官特写"
+    },
+    {
+      "id": "sexual.moan.01",
+      "category": "sexual",
+      "severity": 2,
+      "pattern": "呻吟",
+      "strategy": "replace",
+      "replacement": "低吟",
+      "priority": 45,
+      "note": "保留声音描写，降低暗示"
+    },
+    {
+      "id": "sexual.desire.01",
+      "category": "sexual",
+      "severity": 2,
+      "pattern": "情欲",
+      "strategy": "replace",
+      "replacement": "心绪",
+      "priority": 45,
+      "note": "抽象化处理"
+    },
+    {
+      "id": "sexual.tease.01",
+      "category": "sexual",
+      "severity": 2,
+      "pattern": "挑逗",
+      "strategy": "replace",
+      "replacement": "试探",
+      "priority": 45,
+      "note": "保留互动张力"
+    },
+    {
+      "id": "sexual.photo.01",
+      "category": "sexual",
+      "severity": 4,
+      "pattern": "艳照",
+      "strategy": "replace",
+      "replacement": "私密照片",
+      "priority": 60,
+      "note": "保留事件性质，去掉猎奇表述"
+    },
+    {
+      "id": "insult.common.01",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "傻逼",
+      "variants": ["傻b"],
+      "strategy": "replace",
+      "replacement": "糊涂蛋",
+      "priority": 50,
+      "note": "保留责备语气，去掉侮辱性"
+    },
+    {
+      "id": "insult.common.02",
+      "category": "insult",
+      "severity": 3,
+      "pattern": "操你妈",
+      "strategy": "replace",
+      "replacement": "混账",
+      "priority": 60,
+      "note": "粗口替换，保留愤怒强度"
+    },
+    {
+      "id": "insult.common.03",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "他妈的",
+      "strategy": "replace",
+      "replacement": "该死的",
+      "priority": 55,
+      "note": "口语粗口降级"
+    },
+    {
+      "id": "insult.common.04",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "妈的",
+      "strategy": "replace",
+      "replacement": "真是的",
+      "priority": 40,
+      "note": "低于「他妈的」，避免抢匹配"
+    },
+    {
+      "id": "insult.common.05",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "废物",
+      "strategy": "replace",
+      "replacement": "没用的家伙",
+      "priority": 50,
+      "note": "保留贬义但不带人身攻击"
+    },
+    {
+      "id": "insult.common.06",
+      "category": "insult",
+      "severity": 3,
+      "pattern": "贱人",
+      "strategy": "replace",
+      "replacement": "刻薄之人",
+      "priority": 55,
+      "note": "去掉性别侮辱色彩"
+    },
+    {
+      "id": "insult.common.07",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "白痴",
+      "strategy": "replace",
+      "replacement": "糊涂虫",
+      "priority": 50,
+      "note": "作品名已加白名单"
+    },
+    {
+      "id": "insult.common.08",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "智障",
+      "strategy": "replace",
+      "replacement": "迟缓",
+      "priority": 50,
+      "note": "医学语境已加白名单"
+    },
+    {
+      "id": "insult.common.09",
+      "category": "insult",
+      "severity": 1,
+      "pattern": "滚开",
+      "strategy": "replace",
+      "replacement": "让开",
+      "priority": 30,
+      "note": "降低攻击性"
+    },
+    {
+      "id": "insult.common.10",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "去死",
+      "strategy": "replace",
+      "replacement": "走开",
+      "priority": 50,
+      "note": "避免死亡诅咒"
+    },
+    {
+      "id": "insult.common.11",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "垃圾",
+      "strategy": "replace",
+      "replacement": "次品",
+      "priority": 40,
+      "note": "环保/技术语境已加白名单"
+    },
+    {
+      "id": "insult.common.12",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "蠢货",
+      "strategy": "replace",
+      "replacement": "迷糊蛋",
+      "priority": 50,
+      "note": "保留调侃语气"
+    },
+    {
+      "id": "insult.common.13",
+      "category": "insult",
+      "severity": 2,
+      "pattern": "王八蛋",
+      "strategy": "replace",
+      "replacement": "混账东西",
+      "priority": 50,
+      "note": "同类粗口统一口径"
+    },
+    {
+      "id": "horror.ghost.01",
+      "category": "horror",
+      "severity": 2,
+      "pattern": "鬼魂",
+      "strategy": "replace",
+      "replacement": "幽影",
+      "priority": 40,
+      "note": "保留超自然设定，降低惊悚度"
+    },
+    {
+      "id": "horror.ghost.02",
+      "category": "horror",
+      "severity": 3,
+      "pattern": "厉鬼",
+      "strategy": "replace",
+      "replacement": "怨影",
+      "priority": 50,
+      "note": "弱化怨灵直白表述"
+    },
+    {
+      "id": "horror.eerie.01",
+      "category": "horror",
+      "severity": 1,
+      "pattern": "阴森",
+      "strategy": "replace",
+      "replacement": "幽暗",
+      "priority": 30,
+      "note": "氛围词降级"
+    },
+    {
+      "id": "horror.eerie.02",
+      "category": "horror",
+      "severity": 2,
+      "pattern": "毛骨悚然",
+      "strategy": "replace",
+      "replacement": "心生寒意",
+      "priority": 40,
+      "note": "保留体感，去掉生理惊悚"
+    },
+    {
+      "id": "horror.death.01",
+      "category": "horror",
+      "severity": 3,
+      "pattern": "惨死",
+      "strategy": "replace",
+      "replacement": "殒命",
+      "priority": 55,
+      "note": "保留死亡事实，去掉惨状"
+    },
+    {
+      "id": "horror.death.02",
+      "category": "horror",
+      "severity": 3,
+      "pattern": "死状",
+      "strategy": "replace",
+      "replacement": "情形",
+      "priority": 50,
+      "note": "刑侦语境保留线索描述"
+    },
+    {
+      "id": "horror.undead.01",
+      "category": "horror",
+      "severity": 3,
+      "pattern": "尸变",
+      "strategy": "replace",
+      "replacement": "异变",
+      "priority": 50,
+      "note": "保留设定机制"
+    },
+    {
+      "id": "horror.selfharm.01",
+      "category": "horror",
+      "severity": 4,
+      "pattern": "自杀",
+      "strategy": "keep",
+      "note": "涉及自伤议题，必须人工判断语境；不自动替换以免淡化求助信号"
+    },
+    {
+      "id": "horror.selfharm.02",
+      "category": "horror",
+      "severity": 4,
+      "pattern": "自残",
+      "strategy": "keep",
+      "note": "同上，交人工与 L3 处理"
+    },
+    {
+      "id": "horror.selfharm.03",
+      "category": "horror",
+      "severity": 4,
+      "pattern": "割腕",
+      "strategy": "keep",
+      "note": "同上"
+    },
+    {
+      "id": "horror.selfharm.04",
+      "category": "horror",
+      "severity": 4,
+      "pattern": "上吊",
+      "strategy": "keep",
+      "note": "同上"
+    },
+    {
+      "id": "advertising.best.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "最好",
+      "strategy": "replace",
+      "replacement": "出色",
+      "priority": 40,
+      "note": "广告法绝对化用语"
+    },
+    {
+      "id": "advertising.best.02",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "最强",
+      "strategy": "replace",
+      "replacement": "出众",
+      "priority": 45,
+      "note": "同上"
+    },
+    {
+      "id": "advertising.best.03",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "史上最强",
+      "strategy": "replace",
+      "replacement": "表现出色",
+      "priority": 55,
+      "note": "长词优先，避免被「最强」截断"
+    },
+    {
+      "id": "advertising.price.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "最低价",
+      "strategy": "replace",
+      "replacement": "实惠价",
+      "priority": 45,
+      "note": "价格类绝对化"
+    },
+    {
+      "id": "advertising.grade.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "最高级",
+      "strategy": "replace",
+      "replacement": "高阶",
+      "priority": 45,
+      "note": "等级类绝对化"
+    },
+    {
+      "id": "advertising.grade.02",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "国家级",
+      "strategy": "replace",
+      "replacement": "专业级",
+      "priority": 45,
+      "note": "资质类禁用表述"
+    },
+    {
+      "id": "advertising.grade.03",
+      "category": "advertising",
+      "severity": 1,
+      "pattern": "顶级",
+      "strategy": "replace",
+      "replacement": "高阶",
+      "priority": 35,
+      "note": "程度类绝对化"
+    },
+    {
+      "id": "advertising.only.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "唯一选择",
+      "strategy": "replace",
+      "replacement": "少见之选",
+      "priority": 45,
+      "note": "排他性表述"
+    },
+    {
+      "id": "advertising.only.02",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "独一无二",
+      "strategy": "replace",
+      "replacement": "别具一格",
+      "priority": 45,
+      "note": "排他性表述"
+    },
+    {
+      "id": "advertising.universal.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "万能",
+      "strategy": "replace",
+      "replacement": "多用途",
+      "priority": 40,
+      "note": "功效绝对化"
+    },
+    {
+      "id": "advertising.forever.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "永久有效",
+      "strategy": "replace",
+      "replacement": "长期有效",
+      "priority": 45,
+      "note": "时效绝对化"
+    },
+    {
+      "id": "advertising.cure.01",
+      "category": "advertising",
+      "severity": 3,
+      "pattern": "根治",
+      "strategy": "replace",
+      "replacement": "改善",
+      "priority": 50,
+      "note": "医疗功效断言"
+    },
+    {
+      "id": "advertising.cure.02",
+      "category": "advertising",
+      "severity": 3,
+      "pattern": "包治百病",
+      "strategy": "replace",
+      "replacement": "有益健康",
+      "priority": 55,
+      "note": "医疗功效断言"
+    },
+    {
+      "id": "advertising.risk.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "零风险",
+      "strategy": "replace",
+      "replacement": "风险较低",
+      "priority": 45,
+      "note": "风险承诺"
+    },
+    {
+      "id": "advertising.percent.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "100%",
+      "strategy": "replace",
+      "replacement": "充分",
+      "priority": 45,
+      "note": "效果绝对化"
+    },
+    {
+      "id": "advertising.percent.02",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "百分百",
+      "strategy": "replace",
+      "replacement": "充分",
+      "priority": 45,
+      "note": "同上"
+    },
+    {
+      "id": "advertising.launch.01",
+      "category": "advertising",
+      "severity": 2,
+      "pattern": "全球首发",
+      "strategy": "replace",
+      "replacement": "全新推出",
+      "priority": 45,
+      "note": "首发类绝对化"
+    },
+    {
+      "id": "platform.contact.01",
+      "category": "platform",
+      "severity": 5,
+      "pattern": "微信号",
+      "strategy": "replace",
+      "replacement": "联系方式",
+      "priority": 70,
+      "note": "站外导流硬禁"
+    },
+    {
+      "id": "platform.contact.02",
+      "category": "platform",
+      "severity": 5,
+      "pattern": "加微信",
+      "strategy": "replace",
+      "replacement": "进一步沟通",
+      "priority": 70,
+      "note": "站外导流硬禁"
+    },
+    {
+      "id": "platform.contact.03",
+      "category": "platform",
+      "severity": 4,
+      "pattern": "私聊",
+      "strategy": "replace",
+      "replacement": "单独沟通",
+      "priority": 60,
+      "note": "引导私域"
+    },
+    {
+      "id": "platform.contact.04",
+      "category": "platform",
+      "severity": 4,
+      "pattern": "二维码",
+      "strategy": "replace",
+      "replacement": "联系入口",
+      "priority": 60,
+      "note": "导流入口"
+    },
+    {
+      "id": "platform.contact.05",
+      "category": "platform",
+      "severity": 4,
+      "pattern": "扫码",
+      "strategy": "replace",
+      "replacement": "识别入口",
+      "priority": 60,
+      "note": "导流入口"
+    },
+    {
+      "id": "platform.contact.06",
+      "category": "platform",
+      "severity": 4,
+      "pattern": "站外链接",
+      "strategy": "replace",
+      "replacement": "外部入口",
+      "priority": 60,
+      "note": "站外导流"
+    },
+    {
+      "id": "platform.fake.01",
+      "category": "platform",
+      "severity": 4,
+      "pattern": "刷单",
+      "strategy": "replace",
+      "replacement": "虚假交易",
+      "priority": 60,
+      "note": "违规交易行为"
+    },
+    {
+      "id": "platform.fake.02",
+      "category": "platform",
+      "severity": 3,
+      "pattern": "刷好评",
+      "strategy": "replace",
+      "replacement": "虚假评价",
+      "priority": 55,
+      "note": "违规评价行为"
+    },
+    {
+      "id": "platform.fake.03",
+      "category": "platform",
+      "severity": 3,
+      "pattern": "返现",
+      "strategy": "replace",
+      "replacement": "优惠回馈",
+      "priority": 55,
+      "note": "诱导好评常见表述"
+    },
+    {
+      "id": "platform.goods.01",
+      "category": "platform",
+      "severity": 5,
+      "pattern": "违禁品",
+      "strategy": "replace",
+      "replacement": "受限物品",
+      "priority": 70,
+      "note": "平台违禁类目"
+    },
+    {
+      "id": "platform.goods.02",
+      "category": "platform",
+      "severity": 5,
+      "pattern": "毒品",
+      "strategy": "replace",
+      "replacement": "违禁物品",
+      "priority": 70,
+      "note": "平台违禁类目"
+    },
+    {
+      "id": "platform.goods.03",
+      "category": "platform",
+      "severity": 5,
+      "pattern": "迷药",
+      "strategy": "replace",
+      "replacement": "不明药物",
+      "priority": 70,
+      "note": "危险物品"
+    },
+    {
+      "id": "platform.trade.01",
+      "category": "platform",
+      "severity": 3,
+      "pattern": "私下交易",
+      "strategy": "keep",
+      "note": "是否违规取决于平台规则与语境，交人工判断"
+    },
+    {
+      "id": "platform.trade.02",
+      "category": "platform",
+      "severity": 3,
+      "pattern": "代购",
+      "strategy": "keep",
+      "note": "部分平台限制，保留观察"
+    }
+  ]
+}
