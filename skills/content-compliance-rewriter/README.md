@@ -1,15 +1,12 @@
 # content-compliance-rewriter
 
-按事先规划好的规则包，把 AI 生成内容里的敏感词与预设字符替换为合规表达，**同时作用于思考过程与最终正文**，并用分层策略避免「换完词剧情断了」。
+用**本地 SQLite 语料库**做内容合规降敏：规则与替换词按内容风格分库存放，文章制品只保留 `${{"库名"."规则id"}}` 占位符，再由本地脚本渲染成最终文本。库改一次，历史文章重渲染即可全文同步，**全程不调用大模型**。
 
-解决的问题：模型语料里某类风格样本不足时，容易生成平台/广告法不允许的表述；人工删词又会让句子缺主语、丢因果、前后文用词漂移。这个 skill 把这件事拆成可复用的四层：
+解决的痛点：
 
-1. **规则资产**：JSON 规则包 + 内置分类词库（可覆盖、可追加），支持「题材/风格叠加层」。
-2. **生成前约束**：把禁用词、首选替换、世界内委婉语写进提示词，先降低命中率。
-3. **生成后确定性替换**：AC 自动机 + 归一化 + 白名单 + 优先级消解，脚本可复现、可进 CI。
-4. **复查与回填**：`verify` 暴露残留；无法词级替换的句子进入 L3 改写队列，由 Agent 保剧情改写后回填映射。
-
-> 内容降敏的方式（血腥暴力关键字替换抹除、擦边替换抹除、辱骂替换、恐怖替换抹除、极限词合规、导流词收敛）。不内置政治/宗教/法律词条。
+- JSON 规则包越改越乱、多套风格互相污染 → **一个 `.db` 一个语料库**，路径自己管。
+- 替换词散落在文章里，词库更新无法回溯 → 制品只存**占位符**，`render` 时取库中当前值。
+- 每次润色都要模型重写全文，浪费 token → 匹配/渲染都是**确定性本地脚本**（Python 标准库，含 `sqlite3`）。
 
 ## 安装
 
@@ -19,69 +16,110 @@
 Copy-Item -Recurse -Force "F:\Develop\www\myTools\my-skills\skills\content-compliance-rewriter" "$env:USERPROFILE\.codebuddy\skills\"
 ```
 
-> 本技能不自动安装副本，避免两份目录漂移；需要更新时重新执行上面的命令。
-
-执行层只依赖 **Python 3.8+ 标准库**，无需 pip 安装任何包。
+> 本技能不自动安装副本；需要更新时重新执行上面的命令。执行层只依赖 **Python 3.8+ 标准库**，无需 pip。
 
 ## 快速开始
 
 ```bash
-cd <你的内容项目根目录>
+cd <你的内容项目>
 
-# 1. 初始化 compliance/（rules / lexicon / rewrite-map / scan-report / chapters）
-python <skill>/scripts/compliance_cli.py init --dest .
+# 1. 建一个语料库（写入内置基础词库：85 条规则 / 7 分类 / 8 条白名单）
+python <skill>/scripts/compliance_cli.py db init --db novel=./db/novel.db --seed base --profile novel,urban
 
-# 2. 体检规则包（重复 id、非法正则、替换词自污染）
-python <skill>/scripts/compliance_cli.py lint --rules compliance/rules.json
+# 2. 体检
+python <skill>/scripts/compliance_cli.py db check --db novel=./db/novel.db --strict
 
-# 3. 先看命中，不改文件
-python <skill>/scripts/compliance_cli.py scan --rules compliance/rules.json --in chapters/ \
-  --format markdown --report compliance/scan-report.md
-
-# 4. 预演替换（输出 unified diff）
-python <skill>/scripts/compliance_cli.py apply --rules compliance/rules.json --in chapters/ \
-  --in-place --dry-run --diff
-
-# 5. 正式替换（自动 .bak 备份，写映射与待改写队列）
-python <skill>/scripts/compliance_cli.py apply --rules compliance/rules.json --in chapters/ \
-  --in-place --map-json compliance/rewrite-map.json \
-  --rewrite-queue compliance/rewrite-queue.md \
+# 3. 扫描（只读，有可处理命中退出 1）
+python <skill>/scripts/compliance_cli.py scan --db novel=./db/novel.db --in chapters/ \
   --report compliance/scan-report.md
 
-# 6. 复查：零残留退出 0，有残留退出 1
-python <skill>/scripts/compliance_cli.py verify --rules compliance/rules.json --in chapters/
+# 4. 生成占位符制品（预演先看 diff）
+python <skill>/scripts/compliance_cli.py tokenize --db novel=./db/novel.db --in chapters/ \
+  --in-place --dry-run --diff
+
+python <skill>/scripts/compliance_cli.py tokenize --db novel=./db/novel.db --in chapters/ \
+  --in-place --report compliance/token-report.md \
+  --rewrite-queue compliance/rewrite-queue.md
+
+# 5. 渲染为最终文本
+python <skill>/scripts/compliance_cli.py render --db novel=./db/novel.db --in chapters/ \
+  --out final/
+
+# 6. 复查（先渲染再扫描；零残留退出 0）
+python <skill>/scripts/compliance_cli.py verify --db novel=./db/novel.db --in chapters/
 ```
+
+制品示例（`chapters/第01章.md`）：
+
+```
+他${{"novel"."violence.kill.01"}}了对方，${{"novel"."gore.corpse.01"}}倒在
+${{"novel"."gore.blood.01"}}里。
+```
+
+`render` 之后才会变成「他了结了对方，遗骸倒在深色水痕里。」这类可直接交付的文本。
 
 ## 三个典型用法
 
-**小说降敏（保剧情）**：`init` 后把 `meta.profile` 设为 `["novel","xuanhuan"]`，在 `rules.json` 给「杀死/血泊/尸体」类配置 L1 替换与 `styles.xuanhuan` 委婉语；`apply` 后处理 `rewrite-queue.md` 里的 L3 句子，按 `assets/prompts/sentence-rewrite.md` 改写并回填 `rewrite-map.md`，再 `verify`。
+**小说降敏（保剧情）**：每部书/每种风格建一个库；`rewrite` 规则只产出占位符与待复核队列，按 `assets/prompts/sentence-rewrite.md` 改写后**更新库里的 `replacement`**，再重渲染。
 
-**营销文案合规**：内置「广告法极限词」分类（最好、最强、最低价、100% 等；不含裸「最」「第一」这类高误伤词）走 L1；`--categories advertising` 只处理该类，避免误伤正文。
+**营销文案合规**：单独建 `ads.db`，只放广告法极限词；`--categories advertising` 控制范围，避免误伤正文。
 
-**UGC 批量巡检**：`scan --format json` 接入 CI，有可处理命中即退出 1（`keep` 仅监控）；`keep` 策略用于观察期——只统计不修改。
+**UGC 批量巡检**：`scan --format json` 接 CI，有可处理命中即退出 1（`keep` 仅监控）；确认后再 `tokenize`。
+
+## 占位符与渲染规则
+
+| 形式 | 用途 |
+| --- | --- |
+| `${{"库名"."规则id"}}` | 输出标准形式（普通替换 / alternatives / L3 建议） |
+| `${{"库名"."规则id"\|len=4}}` | `mask` 遮盖，渲染为 `maskChar × 4` |
+| `${{库名.规则id}}` | 简写，渲染器兼容（不接受输出） |
+
+- 取值顺序：`replacement` → `styles[profile]` → `alternatives[0]`。
+- 原文里的 `${{` 会转义为 `\${{`，渲染时还原；重复 `tokenize` 幂等。
+- 缺库/缺规则/缺 `len` → 报错并给出「行:列」，可用 `--keep-unresolved` 保留占位符继续输出。
+
+## 多库
+
+```bash
+python <skill>/scripts/compliance_cli.py tokenize \
+  --db base=./db/base.db --db novel=./db/novel.db --in chapters/
+```
+
+- 每个库独立加载规则与白名单；白名单只在所属库生效。
+- 跨库同区间冲突：`priority` 高 → 命中更长 → `--db` 顺序靠前。
+- 跨库允许规则 id 重名，占位符用库名区分。
 
 ## 目录
 
 ```
 content-compliance-rewriter/
-├── SKILL.md                    # 触发条件、五阶段流程、双通道口径、脚本速查、边界
-├── references/                 # 9 篇：工作流 / 规则 Schema / 匹配算法 / 分层策略 /
-│                               #        剧情连续 / 双通道 / 分类词库 / 集成 / 边界
+├── SKILL.md                  # 触发条件、五阶段流程、占位符契约、命令速查
+├── references/               # 8 篇：工作流 / 数据库 schema / 匹配算法 /
+│                             #   分层策略 / 剧情连续 / 双通道 / 分类 / 集成
 ├── assets/
-│   ├── rules.schema.json       # 规则包 JSON Schema（draft-07）
-│   ├── lexicon.base.json       # 内置分类词库（示例规模，可整体替换）
-│   ├── project-template/       # compliance/ 项目模板
-│   └── prompts/                # 生成前约束 / 生成后自检 / 句级改写
+│   ├── db/schema.sql         # SQLite 建表语句
+│   ├── db/seed.base.sql      # 内置基础词库种子（db init --seed base）
+│   ├── project-template/     # compliance/ 项目模板（仅文档骨架）
+│   └── prompts/              # 生成前约束 / 生成后自检 / 句级改写
 └── scripts/
-    ├── compliance_core.py      # 纯函数引擎（无 IO，无打印）
-    ├── compliance_cli.py       # init / scan / apply / verify / lint
-    ├── README.md               # 参数、退出码、编码与备份说明
-    └── tests/                  # 零依赖用例（匹配 / 替换 / 规则 / CLI 全链路）
+    ├── compliance_core.py        # 纯函数：归一化、AC 自动机、冲突消解、体检
+    ├── compliance_db.py          # SQLite 读写、多库合并、统计
+    ├── compliance_placeholder.py # 占位符编码/解析/转义/渲染
+    ├── compliance_cli.py         # db / scan / tokenize / render / verify
+    └── tests/                    # 零依赖用例（匹配 / 占位符 / 库 / CLI）
 ```
+
+## 2.0 破坏性变更
+
+- 规则来源只剩 SQLite：**不再读取** `rules.json` / `lexicon.base.json`，也不提供 JSON→SQLite 自动迁移。
+- 输出从「直接替换」改为「占位符」：`apply` 更名 `tokenize`（`apply` 暂保留为别名并打印提示）。
+- 删除 `rewrite-map.json/.md`：统一替换由数据库承担。
+- `--rules` 参数移除，改用可重复的 `--db 库名=路径`。
 
 ## 已知限制
 
-- **隐藏的内部思维链无法被脚本拦截**：只能通过生成前约束；可见的 reasoning 字段可一并过引擎。
-- **L3 句级改写不自动完成**：纯规则无法保证语义等价，脚本只给待改写清单，需要 Agent 或人工确认。
-- **内置词库是示例规模**：生产使用请以团队/平台词库为准，通过 `extends` 或 `lexicon.base.json` 替换。
-- **不做语义审核**：只按规则匹配，不能判断反讽、医学语境或引用；用白名单与 `keep` 策略处理例外。
+- **隐藏的内部思维链无法被脚本拦截**：只能通过生成前约束；可见 reasoning 可一并过引擎。
+- **L3 句级改写不自动完成**：脚本只给待改写清单，需要 Agent/人工确认后回写数据库。
+- **内置词库是示例规模**：生产请以团队/平台词库为准，用 SQL 增删改。
+- **不做语义审核**：只按规则匹配，不能判断反讽、医学语境或引用；用白名单与 `keep` 处理例外。
+- **库需自行维护**：技能不管理 `.db` 的版本、备份与并发写入。

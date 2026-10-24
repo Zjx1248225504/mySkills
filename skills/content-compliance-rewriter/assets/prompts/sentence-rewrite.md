@@ -18,7 +18,7 @@
 {{context_after}}
 
 【触发原因】
-- 规则：{{rule_id}}（{{category}}，严重级 {{severity}}）
+- 规则：{{rule_id}}（库：{{library}}，分类：{{category}}，严重级 {{severity}}）
 - 命中表达：{{matched_text}}
 - 为什么不能词级替换：{{reason}}
 
@@ -60,6 +60,18 @@
 理由：保留「夺刀—反击—致死」的因果与「主角亲自动手」的事实；用「没入/深色」替换凶器与血迹特写，不改变后文的心理崩塌。
 信息核对：张三动手、李四死亡、现场有墙、张三手抖
 ```
+
+## 回写数据库
+
+确认改写后，**不要改文章里的占位符**，而是更新语料库中该规则的建议文本：
+
+```sql
+UPDATE rules SET replacement = '<最终用词或短句>' WHERE id = '{{rule_id}}';
+-- 需要多个候选时
+UPDATE rules SET alternatives = '["候选1","候选2"]' WHERE id = '{{rule_id}}';
+```
+
+然后重跑 `render` / `verify`，让全文同步。
 
 ## 常见错误
 

@@ -16,7 +16,14 @@ from pathlib import Path
 from typing import List, Tuple
 
 TESTS_DIR = Path(__file__).resolve().parent
-DEFAULT_MODULES = ["test_matching", "test_replacement", "test_rules", "test_cli"]
+DEFAULT_MODULES = [
+    "test_matching",
+    "test_placeholder",
+    "test_replacement",
+    "test_rules",
+    "test_db",
+    "test_cli",
+]
 
 
 def load_module(name: str):

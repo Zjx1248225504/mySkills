@@ -1,6 +1,6 @@
 # 内置分类与扩展
 
-`assets/lexicon.base.json` 是**示例规模**的起步词库，不是合规标准。生产使用请替换为团队/平台正式词库，或通过 `extends` 追加项目规则。
+`assets/db/seed.base.sql` 是**示例规模**的起步词库（85 条规则 / 7 分类 / 8 条白名单），不是合规标准。生产使用请以团队/平台正式词库为准，直接维护你自己的 SQLite 库。
 
 ## 1. 分类与严重级
 
@@ -13,7 +13,8 @@
 | `horror` | 恐怖、惊悚、自残、死亡细节 | 降级描写，L2/L3 | 3 |
 | `advertising` | 广告法极限词（最、第一、绝对、100%） | L1 删改，通常零容忍 | 2 |
 | `platform` | 平台禁用词、导流词、违禁品 | L0/L1，按平台规则 | 5 |
-| `manual` | `rewrite-map.json` 生成的合成规则 | 不要手写 | — |
+
+> `manual` 分类已随 `rewrite-map` 一起移除；人工拍板的词直接写进对应规则的 `replacement`。
 
 严重级定义：
 
@@ -30,27 +31,30 @@
 
 ---
 
-## 2. 风格叠加层（`styles`）
+## 2. 风格与 profile
 
-`meta.profile` 是**叠加键**，不是互斥标签。常用组合：
+`profile` 是库级元信息（`meta.profile`），用于两件事：
+
+1. **规则过滤**：规则的 `profiles` 与库 profile 无交集时不参与匹配。
+2. **`styles` 兜底**：`replacement` 为空时按 profile 顺序取风格词。
+
+常用组合：
 
 | 场景 | `profile` | 选词倾向 |
 | --- | --- | --- |
 | 都市言情 | `["novel","urban","romance"]` | 克制、生活化：`做掉`、`收拾` |
-| 玄幻修仙 | `["novel","xuanhuan"]` | 世界观内：`斩落`、`神魂俱灭`（避免现代词） |
+| 玄幻修仙 | `["novel","xuanhuan"]` | 世界观内：`斩落`、`神魂俱灭` |
 | 悬疑刑侦 | `["novel","suspense"]` | 冷硬、克制：`除掉`、`处理现场` |
 | 历史 | `["novel","history"]` | 文言/半文言：`了结`、`殒命` |
 | 营销文案 | `["copywriting","brand"]` | 合规但正向：`领先`、`出色`、`严选` |
-| UGC 社区 | `["ugc"]` | 中性、简短，优先 `mask` 处理硬禁 |
+| UGC 社区 | `["ugc"]` | 中性、简短，硬禁优先 `mask` |
 
-规则写法：
+**一个库对应一种风格**时，直接改 `replacement` 最直观；`styles` 只在需要多风格共存时使用：
 
-```json
-{ "id": "violence.kill.01", "pattern": "杀死", "replacement": "了结",
-  "styles": { "xuanhuan": "斩落", "urban": "做掉", "suspense": "除掉" } }
+```sql
+UPDATE rules SET replacement = '了结' WHERE id = 'violence.kill.01';           -- 推荐
+UPDATE rules SET styles = '{"xuanhuan":"斩落","urban":"做掉"}' WHERE id = 'violence.kill.01';  -- 可选
 ```
-
-按 `meta.profile` 顺序取第一个命中的键。未命中的风格回落到 `replacement`。
 
 ---
 
@@ -61,14 +65,15 @@
 3. **避免同形歧义**：`打` 在「打车/打球/打人」中语义不同，不要对单字「打」设全局替换。
 4. **专名走白名单**：书名、地名、角色名含敏感字时加入 `whitelist`，不要改规则。
 5. **医学/法律/引用语境走 `keep`**：保留原文，报告提示人工判断。
-6. **正则少而准**：正则只在结构明确时用（如 `\d{3,}元` 的导流报价），不要用 `.*` 兜底。
+6. **正则少而准**：只在结构明确时用（如 `\d{3,}元` 的导流报价），不要用 `.*` 兜底。
 7. **优先级分层**：长词（`杀死`）优先级高于短词（`杀`），硬禁高于一般。
+8. **替换词不得自污染**：替换结果不能再次命中任何启用规则，否则 `db check` 报错。
 
 ---
 
 ## 4. 内置词条的边界
 
-`lexicon.base.json` **只包含**以下类别：
+`seed.base.sql` **只包含**：
 
 - 暴力/血腥/恐怖的动作与画面词；
 - 性行为与擦边暗示（非露骨描写）；
@@ -76,41 +81,42 @@
 - 广告法极限词与绝对化表述；
 - 平台常见的导流/违禁品/联系方式规避词。
 
-**不包含**：政治人物与事件、宗教、民族、法律定性、医疗诊断结论、暴恐教程。
-这些要么不属于「降敏」范畴，要么本身违法，不能通过替换规避。
+**不包含**：政治人物与事件、宗教、民族、法律定性、医疗诊断结论、暴恐教程。这些要么不属于「降敏」范畴，要么本身违法，不能通过替换规避。
 
 ---
 
-## 5. 扩展与替换词库
+## 5. 扩展与维护
 
-### 方式一：项目级追加（推荐）
+### 方式一：项目库追加（推荐）
 
-`compliance/rules.json`：
-
-```json
-{
-  "schemaVersion": 1,
-  "extends": ["./lexicon.base.json", "./team-lexicon.json"],
-  "meta": { "name": "项目规则", "profile": ["novel", "urban"] },
-  "rules": [
-    { "id": "team.insult.07", "category": "insult", "severity": 2,
-      "pattern": "废物", "strategy": "replace", "replacement": "没用的家伙" }
-  ]
-}
+```sql
+INSERT INTO rules (id, category, severity, pattern, strategy, replacement, priority, note)
+VALUES ('team.insult.07', 'insult', 2, '废物', 'replace', '没用的家伙', 60, '团队词库');
 ```
 
-### 方式二：整体替换基础词库
+### 方式二：按风格拆库
 
-把团队词库命名为 `compliance/lexicon.base.json`，保持 schema 一致，`extends` 不用改。
+营销文案单独建 `ads.db`，只放 `advertising` 分类；执行时：
+
+```bash
+--db ads=./db/ads.db --in copy/ --categories advertising
+```
+
+避免极限词规则误伤小说正文。
 
 ### 方式三：灰度观察
 
-新词条先写 `"strategy": "keep"`，跑一轮 `scan` 看命中是否合理，再改为 `replace`。
+```sql
+UPDATE rules SET strategy = 'keep', note = '灰度观察中' WHERE id = 'team.insult.07';
+```
+
+跑一轮 `scan` 看命中是否合理，再改回 `replace` 并补 `replacement`。
 
 ### 词库评审清单
 
 - [ ] 每条有 `category`、`severity`、`note`
-- [ ] 替换词不包含任何启用规则的模式（`lint` 零错误）
+- [ ] 替换词不包含任何启用规则的模式（`db check --strict` 零错误）
 - [ ] 没有单字泛词（`打`、`干`、`弄`）做全局替换
-- [ ] 专名已加白名单
+- [ ] 专名已加白名单（且白名单写了 reason）
 - [ ] 抽样 20 条人工确认替换后语句成立
+- [ ] 库文件已备份，记录了本次变更

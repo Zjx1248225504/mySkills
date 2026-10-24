@@ -7,15 +7,15 @@ from support import (
     assert_true,
     cleanup,
     core,
+    make_pack,
     make_rule,
     make_temp_dir,
     snippets,
-    write_rule_pack,
 )
 
 
 def _load(tmp, rules, **kwargs):
-    return core.load_rule_pack(write_rule_pack(tmp, rules, **kwargs))
+    return make_pack(rules, **kwargs)
 
 
 def test_longest_match_at_same_start():
@@ -165,43 +165,33 @@ def test_regex_rule_matches_after_normalization():
         cleanup(tmp)
 
 
-def test_profile_filters_rule_and_selects_style():
-    tmp = make_temp_dir()
-    try:
-        path = write_rule_pack(
-            tmp,
-            [
-                make_rule(
-                    "styled",
-                    "杀死",
-                    replacement="了结",
-                    profiles=["xuanhuan"],
-                    styles={"xuanhuan": "斩落"},
-                )
-            ],
-            profile=["urban"],
-        )
-        assert_eq(len(core.scan_text("杀死", core.load_rule_pack(path))), 0)
+def test_profile_filters_rule_and_replacement_wins_over_style():
+    rule = make_rule(
+        "styled",
+        "杀死",
+        replacement="了结",
+        profiles=["xuanhuan"],
+        styles={"xuanhuan": "斩落"},
+    )
+    # profile 不匹配 → 规则整体不参与
+    assert_eq(len(core.scan_text("杀死", make_pack([rule], profile=["urban"]))), 0)
 
-        path = write_rule_pack(
-            tmp,
-            [
-                make_rule(
-                    "styled",
-                    "杀死",
-                    replacement="了结",
-                    profiles=["xuanhuan"],
-                    styles={"xuanhuan": "斩落"},
-                )
-            ],
-            profile=["xuanhuan"],
-        )
-        matches = core.scan_text("杀死", core.load_rule_pack(path))
-        assert_eq(len(matches), 1)
-        assert_eq(matches[0].suggestion, "斩落")
-        assert_eq(matches[0].style, "xuanhuan")
-    finally:
-        cleanup(tmp)
+    # profile 匹配 → 命中；库内 replacement 是权威值，styles 只作兜底
+    matches = core.scan_text("杀死", make_pack([rule], profile=["xuanhuan"]))
+    assert_eq(len(matches), 1)
+    assert_eq(matches[0].suggestion, "了结")
+    assert_eq(matches[0].style, "")
+
+    # replacement 为空时才回落到风格变体
+    fallback = make_rule(
+        "styled2",
+        "杀死",
+        replacement="",
+        styles={"xuanhuan": "斩落"},
+    )
+    matches = core.scan_text("杀死", make_pack([fallback], profile=["xuanhuan"]))
+    assert_eq(matches[0].suggestion, "斩落")
+    assert_eq(matches[0].style, "xuanhuan")
 
 
 def test_keep_strategy_is_reported_but_not_replaced():

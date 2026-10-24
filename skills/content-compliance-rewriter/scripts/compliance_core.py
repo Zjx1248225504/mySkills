@@ -1,8 +1,8 @@
-"""Content compliance matching & replacement engine.
+"""Content compliance matching engine.
 
-纯函数引擎：负责规则加载/合并、归一化、Aho-Corasick 匹配、冲突消解、
-分层替换与规则体检。不做任何文件 IO，也不打印内容 —— IO 与 CLI 在
-``compliance_cli.py``。
+纯函数引擎：负责规则包构建/多库合并、归一化、Aho-Corasick 匹配、冲突消解
+与规则体检。不做任何文件 IO，也不打印内容 —— IO、SQLite 与 CLI 分别在
+``compliance_db.py`` 与 ``compliance_cli.py``。
 
 Python 3.8+，仅标准库。
 """
@@ -11,14 +11,12 @@ from __future__ import annotations
 
 import bisect
 import hashlib
-import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 STRATEGIES = ("mask", "replace", "alternatives", "rewrite", "keep")
 MATCH_TYPES = ("literal", "regex")
@@ -74,6 +72,8 @@ class Rule:
     enabled: bool = True
     word_boundary: Optional[bool] = None
     note: str = ""
+    library: str = ""
+    mask_char: str = "*"
 
 
 @dataclass(frozen=True)
@@ -82,6 +82,7 @@ class WhitelistEntry:
     type: str = "literal"
     reason: str = ""
     profiles: Tuple[str, ...] = ()
+    library: str = ""
 
 
 @dataclass(frozen=True)
@@ -94,11 +95,12 @@ class RulePack:
     whitelist: Tuple[WhitelistEntry, ...]
     rules: Tuple[Rule, ...]
     source: str = ""
+    libraries: Tuple[str, ...] = ()
 
 
 @dataclass
 class Match:
-    """一次命中。``suggestion`` 在 replace/mask 时是最终替换文本。"""
+    """一次命中。``suggestion`` 是库中当前建议文本（仅用于报告）。"""
 
     rule_id: str
     category: str
@@ -113,6 +115,7 @@ class Match:
     priority: int = 0
     line: int = 0
     column: int = 0
+    library: str = ""
 
 
 @dataclass(frozen=True)
@@ -120,14 +123,6 @@ class ScanOptions:
     categories: Optional[Tuple[str, ...]] = None
     min_severity: int = 0
     ignore_spaces: Optional[bool] = None
-
-
-@dataclass
-class ApplyResult:
-    text: str
-    applied: List[Match] = field(default_factory=list)
-    unresolved: List[Match] = field(default_factory=list)
-    kept: List[Match] = field(default_factory=list)
 
 
 @dataclass
@@ -312,7 +307,7 @@ def _as_int(value: Any, where: str, default: int) -> int:
     return value
 
 
-def _make_rule(raw: Any, index: int, defaults: Dict[str, Any]) -> Rule:
+def _make_rule(raw: Any, index: int, defaults: Dict[str, Any], library: str = "") -> Rule:
     where = f"rules[{index}]"
     if not isinstance(raw, dict):
         raise RulePackError(f"{where} 必须是对象")
@@ -404,10 +399,12 @@ def _make_rule(raw: Any, index: int, defaults: Dict[str, Any]) -> Rule:
         enabled=enabled,
         word_boundary=word_boundary,
         note=note,
+        library=library,
+        mask_char=defaults["maskChar"][0],
     )
 
 
-def _make_whitelist(raw: Any, index: int) -> WhitelistEntry:
+def _make_whitelist(raw: Any, index: int, library: str = "") -> WhitelistEntry:
     where = f"whitelist[{index}]"
     if not isinstance(raw, dict):
         raise RulePackError(f"{where} 必须是对象")
@@ -428,120 +425,9 @@ def _make_whitelist(raw: Any, index: int) -> WhitelistEntry:
     if not isinstance(reason, str):
         raise RulePackError(f"{where}.reason 必须是字符串")
     profiles = _as_str_list(raw.get("profiles"), f"{where}.profiles")
-    return WhitelistEntry(pattern=pattern, type=entry_type, reason=reason, profiles=profiles)
-
-
-def _load_raw(
-    path: Path,
-    stack: Sequence[Path],
-    issues: Optional[List[LintIssue]],
-    strict: bool,
-) -> Dict[str, Any]:
-    """加载并合并规则包（含 extends）。返回合并后的原始 dict。"""
-
-    resolved = path.resolve()
-    if resolved in stack:
-        chain = " -> ".join(str(p) for p in list(stack) + [resolved])
-        raise RulePackError(f"extends 成环：{chain}")
-    if not resolved.exists():
-        raise RulePackError(f"规则包不存在：{resolved}")
-
-    try:
-        data = json.loads(resolved.read_text(encoding="utf-8-sig"))
-    except UnicodeDecodeError as exc:
-        raise RulePackError(f"规则包不是 UTF-8：{resolved}（{exc}）")
-    except json.JSONDecodeError as exc:
-        raise RulePackError(f"规则包 JSON 解析失败：{resolved}（{exc}）")
-    if not isinstance(data, dict):
-        raise RulePackError(f"规则包根节点必须是对象：{resolved}")
-    if data.get("schemaVersion") != SCHEMA_VERSION:
-        raise RulePackError(
-            f"不支持的 schemaVersion={data.get('schemaVersion')!r}（仅支持 {SCHEMA_VERSION}）：{resolved}"
-        )
-
-    inherited_rules: Dict[str, Any] = {}
-    inherited_whitelist: List[Any] = []
-    inherited_defaults: Dict[str, Any] = {}
-    inherited_profile: List[str] = []
-    inherited_name = ""
-    inherited_language = "zh-CN"
-    inherited_description = ""
-
-    extends = data.get("extends") or []
-    if not isinstance(extends, list) or any(not isinstance(item, str) for item in extends):
-        raise RulePackError(f"extends 必须是字符串数组：{resolved}")
-
-    for entry in extends:
-        child_path = (resolved.parent / entry).resolve()
-        child = _load_raw(child_path, list(stack) + [resolved], issues, strict)
-        for child_rule in child["rules"]:
-            inherited_rules[child_rule["id"]] = child_rule
-        inherited_whitelist.extend(child["whitelist"])
-        inherited_defaults.update(child["defaults"])
-        inherited_profile.extend(child["meta"].get("profile", []))
-        inherited_name = inherited_name or child["meta"].get("name", "")
-        inherited_language = child["meta"].get("language", inherited_language)
-        inherited_description = inherited_description or child["meta"].get("description", "")
-
-    own_rules: Dict[str, Any] = {}
-    raw_rules = data.get("rules", [])
-    if raw_rules is None:
-        raw_rules = []
-    if not isinstance(raw_rules, list):
-        raise RulePackError(f"rules 必须是数组：{resolved}")
-    for index, raw_rule in enumerate(raw_rules):
-        if not isinstance(raw_rule, dict):
-            raise RulePackError(f"rules[{index}] 必须是对象：{resolved}")
-        rule_id = raw_rule.get("id")
-        if not isinstance(rule_id, str) or not rule_id:
-            raise RulePackError(f"rules[{index}].id 不能为空：{resolved}")
-        if rule_id in own_rules:
-            message = f"同一文件内 rule id 重复：{rule_id}（{resolved}）"
-            if strict:
-                raise RulePackError(message)
-            if issues is not None:
-                issues.append(LintIssue("error", "E-DUP-ID", message, str(resolved)))
-            continue
-        own_rules[rule_id] = raw_rule
-
-    merged_rules = dict(inherited_rules)
-    merged_rules.update(own_rules)
-
-    raw_whitelist = data.get("whitelist", [])
-    if raw_whitelist is None:
-        raw_whitelist = []
-    if not isinstance(raw_whitelist, list):
-        raise RulePackError(f"whitelist 必须是数组：{resolved}")
-    whitelist = list(inherited_whitelist) + list(raw_whitelist)
-
-    own_defaults = data.get("defaults") or {}
-    if not isinstance(own_defaults, dict):
-        raise RulePackError(f"defaults 必须是对象：{resolved}")
-
-    meta = data.get("meta") or {}
-    if not isinstance(meta, dict):
-        raise RulePackError(f"meta 必须是对象：{resolved}")
-
-    own_profile = _as_str_list(meta.get("profile"), "meta.profile")
-    profile = _dedupe(list(own_profile) + list(inherited_profile))
-
-    defaults = dict(BUILTIN_DEFAULTS)
-    defaults.update(inherited_defaults)
-    defaults.update(own_defaults)
-
-    return {
-        "schemaVersion": SCHEMA_VERSION,
-        "meta": {
-            "name": meta.get("name") or inherited_name or resolved.stem,
-            "language": meta.get("language") or inherited_language,
-            "description": meta.get("description") or inherited_description,
-            "profile": list(profile),
-        },
-        "defaults": defaults,
-        "rules": list(merged_rules.values()),
-        "whitelist": whitelist,
-        "source": str(resolved),
-    }
+    return WhitelistEntry(
+        pattern=pattern, type=entry_type, reason=reason, profiles=profiles, library=library
+    )
 
 
 def _validate_defaults(defaults: Dict[str, Any]) -> Dict[str, Any]:
@@ -569,104 +455,109 @@ def _validate_defaults(defaults: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def load_rewrite_map(path: Path) -> List[Dict[str, str]]:
-    """读取 rewrite-map.json，返回 [{source,target,ruleId,category}]。"""
-
-    if not path.exists():
-        return []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RulePackError(f"rewrite-map 解析失败：{path}（{exc}）")
-    if not isinstance(data, dict):
-        raise RulePackError(f"rewrite-map 根节点必须是对象：{path}")
-    entries = data.get("entries") or []
-    if not isinstance(entries, list):
-        raise RulePackError(f"rewrite-map.entries 必须是数组：{path}")
-    result: List[Dict[str, str]] = []
-    for index, entry in enumerate(entries):
-        if not isinstance(entry, dict):
-            raise RulePackError(f"rewrite-map.entries[{index}] 必须是对象")
-        source = entry.get("source")
-        target = entry.get("target")
-        if not isinstance(source, str) or not source or not isinstance(target, str) or not target:
-            raise RulePackError(f"rewrite-map.entries[{index}] 需要非空 source/target")
-        result.append(
-            {
-                "source": source,
-                "target": target,
-                "ruleId": entry.get("ruleId") or "",
-                "category": entry.get("category") or "manual",
-            }
-        )
-    return result
-
-
-def _map_rules(entries: Sequence[Dict[str, str]]) -> Tuple[Rule, ...]:
-    """把人工确认映射转成最高优先级的合成规则。"""
-
-    rules: Dict[str, Rule] = {}
-    for entry in entries:
-        source = entry.get("source", "")
-        target = entry.get("target", "")
-        if not source or not target:
-            continue
-        digest = hashlib.sha1(source.encode("utf-8")).hexdigest()[:10]
-        rule_id = f"map.{digest}"
-        rules[rule_id] = Rule(
-            id=rule_id,
-            category=entry.get("category") or "manual",
-            pattern=source,
-            # 用最高严重级，避免被 --min-severity 过滤掉人工确认映射
-            severity=5,
-            strategy="replace",
-            replacement=target,
-            priority=10000,
-            note="rewrite-map 人工确认",
-        )
-    return tuple(rules.values())
-
-
-def load_rule_pack(
-    path: Path,
+def build_rule_pack(
+    raw: Dict[str, Any],
     *,
     profile: Optional[Sequence[str]] = None,
-    map_entries: Optional[Sequence[Dict[str, str]]] = None,
+    library: str = "",
 ) -> RulePack:
-    """加载规则包并按 profile 过滤规则。"""
+    """从「已解析的库数据」构建规则包。
 
-    raw = _load_raw(Path(path), [], None, strict=True)
-    defaults = _validate_defaults(raw["defaults"])
+    ``raw`` 结构与旧 JSON 规则包一致（meta/defaults/rules/whitelist/source），
+    由 ``compliance_db`` 负责从 SQLite 组装；本函数不接触任何存储。
+    """
 
-    effective_profile = _dedupe(profile if profile is not None else raw["meta"].get("profile", []))
+    if not isinstance(raw, dict):
+        raise RulePackError("规则数据根节点必须是对象")
+
+    raw_defaults = raw.get("defaults") or {}
+    if not isinstance(raw_defaults, dict):
+        raise RulePackError("defaults 必须是对象")
+    merged_defaults = dict(BUILTIN_DEFAULTS)
+    merged_defaults.update(raw_defaults)
+    defaults = _validate_defaults(merged_defaults)
+
+    meta = raw.get("meta") or {}
+    if not isinstance(meta, dict):
+        raise RulePackError("meta 必须是对象")
+
+    effective_profile = _dedupe(
+        profile if profile is not None else _as_str_list(meta.get("profile"), "meta.profile")
+    )
     profile_set = set(effective_profile)
 
     rules: List[Rule] = []
-    for index, raw_rule in enumerate(raw["rules"]):
-        rule = _make_rule(raw_rule, index, defaults)
+    seen_ids = set()
+    for index, raw_rule in enumerate(raw.get("rules") or []):
+        rule = _make_rule(raw_rule, index, defaults, library=library)
         if rule.profiles and not (set(rule.profiles) & profile_set):
             continue
+        if rule.id in seen_ids:
+            raise RulePackError(f"库「{library}」内 rule id 重复：{rule.id}")
+        seen_ids.add(rule.id)
         rules.append(rule)
 
-    if map_entries:
-        rules.extend(_map_rules(map_entries))
-
     whitelist: List[WhitelistEntry] = []
-    for index, raw_entry in enumerate(raw["whitelist"]):
-        entry = _make_whitelist(raw_entry, index)
+    for index, raw_entry in enumerate(raw.get("whitelist") or []):
+        entry = _make_whitelist(raw_entry, index, library=library)
         if entry.profiles and not (set(entry.profiles) & profile_set):
             continue
         whitelist.append(entry)
 
     return RulePack(
         schema_version=SCHEMA_VERSION,
-        name=raw["meta"].get("name", ""),
-        language=raw["meta"].get("language", "zh-CN"),
+        name=meta.get("name") or library,
+        language=meta.get("language") or "zh-CN",
         profile=effective_profile,
         defaults=defaults,
         whitelist=tuple(whitelist),
         rules=tuple(rules),
         source=raw.get("source", ""),
+        libraries=(library,) if library else (),
+    )
+
+
+def merge_packs(packs: Sequence[RulePack]) -> RulePack:
+    """合并多个库的规则包（规则与白名单均带 library 标记）。"""
+
+    packs = [pack for pack in packs if pack is not None]
+    if not packs:
+        raise RulePackError("没有可用的语料库")
+    if len(packs) == 1:
+        return packs[0]
+
+    libraries: List[str] = []
+    for pack in packs:
+        for name in pack.libraries:
+            if name not in libraries:
+                libraries.append(name)
+
+    if len({pack.schema_version for pack in packs}) > 1:
+        raise RulePackError("多个语料库的 schema 版本不一致，请先统一升级")
+
+    rules: List[Rule] = []
+    for pack in packs:
+        rules.extend(pack.rules)
+    whitelist: List[WhitelistEntry] = []
+    for pack in packs:
+        whitelist.extend(pack.whitelist)
+
+    profile: List[str] = []
+    for pack in packs:
+        for key in pack.profile:
+            if key not in profile:
+                profile.append(key)
+
+    return RulePack(
+        schema_version=packs[0].schema_version,
+        name=" + ".join(pack.name for pack in packs),
+        language=packs[0].language,
+        profile=tuple(profile),
+        defaults=packs[0].defaults,
+        whitelist=tuple(whitelist),
+        rules=tuple(rules),
+        source=";".join(pack.source for pack in packs if pack.source),
+        libraries=tuple(libraries),
     )
 
 
@@ -723,9 +614,14 @@ def _boundary_ok(text: str, start: int, end: int, pattern: str, mode: Optional[b
     return True
 
 
-def _whitelist_spans(text: str, pack: RulePack, ignore_spaces: bool) -> List[Tuple[int, int]]:
+def _whitelist_spans(
+    text: str, pack: RulePack, ignore_spaces: bool
+) -> Dict[str, List[Tuple[int, int]]]:
+    """按库收集白名单区间：不同库的白名单互不影响。"""
+
+    spans: Dict[str, List[Tuple[int, int]]] = {}
     if not pack.whitelist:
-        return []
+        return spans
     view_a, map_a, view_b, map_b = _normalize_views(text, ignore_spaces)
     views: List[Tuple[str, List[int]]] = [(view_a, map_a)]
     if view_b is not None and map_b is not None:
@@ -734,7 +630,6 @@ def _whitelist_spans(text: str, pack: RulePack, ignore_spaces: bool) -> List[Tup
     literals = [entry for entry in pack.whitelist if entry.type == "literal"]
     regexes = [entry for entry in pack.whitelist if entry.type == "regex"]
 
-    spans: List[Tuple[int, int]] = []
     if literals:
         automaton = _AhoCorasick()
         for entry in literals:
@@ -742,13 +637,17 @@ def _whitelist_spans(text: str, pack: RulePack, ignore_spaces: bool) -> List[Tup
             if normalized:
                 automaton.add(normalized, entry)
         for view, mapping in views:
-            for start, end, _ in automaton.find(view):
-                spans.append((mapping[start], mapping[end - 1] + 1))
+            for start, end, entry in automaton.find(view):
+                spans.setdefault(entry.library, []).append(
+                    (mapping[start], mapping[end - 1] + 1)
+                )
     for entry in regexes:
         compiled = re.compile(entry.pattern, re.MULTILINE)
         for match in compiled.finditer(view_a):
             if match.end() > match.start():
-                spans.append((map_a[match.start()], map_a[match.end() - 1] + 1))
+                spans.setdefault(entry.library, []).append(
+                    (map_a[match.start()], map_a[match.end() - 1] + 1)
+                )
     return spans
 
 
@@ -772,29 +671,22 @@ def _resolve_action(rule: Rule, pack: RulePack, matched_text: str) -> Tuple[str,
     if rule.strategy == "keep":
         return "keep", "", ""
     if rule.strategy == "mask":
-        return "mask", pack.defaults["maskChar"][0], ""
+        return "mask", rule.mask_char, ""
     if rule.strategy == "rewrite":
-        suggestion = rule.styles.get(style_key, "") if style_key else ""
-        if not suggestion:
-            suggestion = rule.replacement
-        if not suggestion and rule.alternatives:
-            suggestion = _stable_pick(rule, matched_text, style_key)
-        return "rewrite", suggestion, style_key
+        if rule.replacement:
+            return "rewrite", rule.replacement, ""
+        if style_key and rule.styles.get(style_key):
+            return "rewrite", rule.styles[style_key], style_key
+        if rule.alternatives:
+            return "rewrite", _stable_pick(rule, matched_text, style_key), ""
+        return "rewrite", "", ""
+    if rule.replacement:
+        return "replace", rule.replacement, ""
     if style_key:
         return "replace", rule.styles[style_key], style_key
-    if rule.strategy == "replace":
-        if rule.replacement:
-            return "replace", rule.replacement, ""
-        if rule.alternatives:
-            return "replace", _stable_pick(rule, matched_text, ""), ""
-        return "mask", pack.defaults["maskChar"][0], ""
-    if rule.strategy == "alternatives":
-        if rule.alternatives:
-            return "replace", _stable_pick(rule, matched_text, ""), ""
-        if rule.replacement:
-            return "replace", rule.replacement, ""
-        return "mask", pack.defaults["maskChar"][0], ""
-    return "keep", "", ""
+    if rule.alternatives:
+        return "replace", _stable_pick(rule, matched_text, ""), ""
+    return "mask", rule.mask_char, ""
 
 
 def _stable_pick(rule: Rule, matched_text: str, style_key: str) -> str:
@@ -846,7 +738,11 @@ def scan_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) 
                 orig_end = mapping[end - 1] + 1
                 if not _boundary_ok(text, orig_start, orig_end, form, rule.word_boundary):
                     continue
-                candidates[(rule.id, orig_start, orig_end)] = (rule, orig_start, orig_end)
+                candidates[(rule.library, rule.id, orig_start, orig_end)] = (
+                    rule,
+                    orig_start,
+                    orig_end,
+                )
 
     for rule in regexes:
         compiled = re.compile(rule.pattern, re.MULTILINE)
@@ -861,6 +757,7 @@ def scan_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) 
         return []
 
     containers = _whitelist_spans(text, pack, ignore_spaces)
+    library_rank = {name: index for index, name in enumerate(pack.libraries)}
 
     accepted: List[Tuple[Rule, int, int]] = []
     last_end = -1
@@ -871,13 +768,14 @@ def scan_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) 
             -item[0].priority,
             -(item[2] - item[1]),
             -item[0].severity,
+            library_rank.get(item[0].library, len(library_rank)),
             item[0].id,
         ),
     )
     for rule, start, end in ordered:
         if start < last_end:
             continue
-        if containers and _inside_any((start, end), containers):
+        if _inside_any((start, end), containers.get(rule.library, ())):
             continue
         accepted.append((rule, start, end))
         last_end = end
@@ -887,7 +785,7 @@ def scan_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) 
         matched_text = text[start:end]
         action, suggestion, style_key = _resolve_action(rule, pack, matched_text)
         if action == "mask":
-            suggestion = pack.defaults["maskChar"][0] * max(1, end - start)
+            suggestion = rule.mask_char * max(1, end - start)
         results.append(
             Match(
                 rule_id=rule.id,
@@ -901,6 +799,7 @@ def scan_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) 
                 style=style_key,
                 note=rule.note,
                 priority=rule.priority,
+                library=rule.library,
             )
         )
     return results
@@ -922,44 +821,24 @@ def with_positions(text: str, matches: Sequence[Match]) -> List[Match]:
     return list(matches)
 
 
-def apply_replacements(
-    text: str,
-    matches: Sequence[Match],
-    pack: RulePack,
-    *,
-    mark_rewrites: bool = False,
-) -> ApplyResult:
-    """按已扫描结果替换；已替换片段不参与后续匹配。"""
+def resolve_replacement(rule: Rule, profile: Sequence[str] = ()) -> Tuple[str, str]:
+    """渲染期取值顺序：``replacement`` → ``styles[profile]`` → ``alternatives[0]``。
 
-    result = ApplyResult(text=text)
-    if not matches:
-        return result
+    ``replacement`` 是库内权威值：改库即可让所有占位符同步更新。``styles``
+    仅在 ``replacement`` 为空时兜底（一个库文件对应一种风格，通常无需变体）。
 
-    parts: List[str] = []
-    cursor = 0
-    marker = pack.defaults["rewriteMarker"]
+    返回 ``(文本, 命中的风格键)``；都没有时返回空串，由渲染器判定为未解析。
+    """
 
-    for match in sorted(matches, key=lambda item: item.start):
-        if match.start < cursor:
-            continue  # 防御：重叠区间不重复处理
-        parts.append(text[cursor : match.start])
-        if match.action in ("replace", "mask"):
-            parts.append(match.suggestion)
-            result.applied.append(match)
-        elif match.action == "rewrite":
-            if mark_rewrites:
-                parts.append(f"{marker}{text[match.start:match.end]}{marker}")
-            else:
-                parts.append(text[match.start:match.end])
-            result.unresolved.append(match)
-        else:
-            parts.append(text[match.start:match.end])
-            result.kept.append(match)
-        cursor = match.end
-
-    parts.append(text[cursor:])
-    result.text = "".join(parts)
-    return result
+    if rule.replacement:
+        return rule.replacement, ""
+    for key in profile:
+        value = rule.styles.get(key, "")
+        if value:
+            return value, key
+    if rule.alternatives:
+        return rule.alternatives[0], ""
+    return "", ""
 
 
 def verify_text(text: str, pack: RulePack, options: Optional[ScanOptions] = None) -> List[Match]:
@@ -1007,31 +886,14 @@ def _replacement_values(rule: Rule) -> List[str]:
     return values
 
 
-def lint_rule_pack(path: Path, *, strict: bool = False) -> LintReport:
-    """规则包体检，返回错误与告警。"""
+def lint_rule_pack(pack: RulePack, *, strict: bool = False) -> LintReport:
+    """规则包体检（已加载的库 → 错误与告警）。"""
 
     issues: List[LintIssue] = []
-    try:
-        raw = _load_raw(Path(path), [], issues, strict=False)
-    except RulePackError as exc:
-        issues.append(LintIssue("error", "E-LOAD", str(exc)))
-        return LintReport(issues=issues, stats={})
+    valid_rules: List[Rule] = list(pack.rules)
 
-    defaults: Dict[str, Any]
-    try:
-        defaults = _validate_defaults(raw["defaults"])
-    except RulePackError as exc:
-        issues.append(LintIssue("error", "E-DEFAULTS", str(exc)))
-        defaults = dict(BUILTIN_DEFAULTS)
-
-    valid_rules: List[Rule] = []
-    for index, raw_rule in enumerate(raw["rules"]):
-        try:
-            rule = _make_rule(raw_rule, index, defaults)
-        except RulePackError as exc:
-            issues.append(LintIssue("error", "E-RULE", str(exc), str(index)))
-            continue
-        valid_rules.append(rule)
+    for rule in valid_rules:
+        where = f"{rule.library}.{rule.id}" if rule.library else rule.id
         if rule.strategy == "keep" and not rule.note:
             issues.append(
                 LintIssue("warning", "W-KEEP-NOTE", f"{rule.id} 使用 keep 策略但未写 note", rule.id)
@@ -1064,12 +926,12 @@ def lint_rule_pack(path: Path, *, strict: bool = False) -> LintReport:
                     )
                 )
 
-    # 同分类同优先级下重复 pattern，命中结果不可预期
-    seen_patterns: Dict[Tuple[str, int, str], str] = {}
+    # 同库同分类同优先级下重复 pattern，命中结果不可预期
+    seen_patterns: Dict[Tuple[str, str, int, str], str] = {}
     for rule in valid_rules:
         if rule.type != "literal" or not rule.enabled:
             continue
-        key = (rule.category, rule.priority, normalize_text(rule.pattern))
+        key = (rule.library, rule.category, rule.priority, normalize_text(rule.pattern))
         if key in seen_patterns:
             issues.append(
                 LintIssue(
@@ -1110,19 +972,19 @@ def lint_rule_pack(path: Path, *, strict: bool = False) -> LintReport:
                         )
                     )
 
-    # 白名单重复
+    # 白名单重复与缺 reason（同库内比较）
     seen_whitelist = set()
-    for entry in raw["whitelist"]:
-        try:
-            parsed = _make_whitelist(entry, 0)
-        except RulePackError as exc:
-            issues.append(LintIssue("error", "E-WHITELIST", str(exc)))
-            continue
+    for parsed in pack.whitelist:
         if not parsed.reason:
             issues.append(
-                LintIssue("warning", "W-WL-REASON", f"白名单「{parsed.pattern}」未写 reason", parsed.pattern)
+                LintIssue(
+                    "warning",
+                    "W-WL-REASON",
+                    f"白名单「{parsed.pattern}」未写 reason",
+                    parsed.pattern,
+                )
             )
-        key = (parsed.type, parsed.pattern)
+        key = (parsed.library, parsed.type, parsed.pattern)
         if key in seen_whitelist:
             issues.append(
                 LintIssue("warning", "W-WL-DUP", f"白名单重复：{parsed.pattern}", parsed.pattern)
@@ -1134,8 +996,9 @@ def lint_rule_pack(path: Path, *, strict: bool = False) -> LintReport:
         "enabled": sum(1 for rule in valid_rules if rule.enabled),
         "literal": sum(1 for rule in valid_rules if rule.type == "literal"),
         "regex": sum(1 for rule in valid_rules if rule.type == "regex"),
-        "whitelist": len(raw["whitelist"]),
+        "whitelist": len(pack.whitelist),
         "categories": len({rule.category for rule in valid_rules}),
+        "libraries": len(pack.libraries),
     }
 
     if strict:

@@ -97,17 +97,23 @@ cand.start >= wl.start and cand.end <= wl.end  → drop
 
 白名单在冲突裁决**之前**应用，减少候选数量。
 
+### 多库隔离
+
+白名单带 `library` 标记：候选命中只与**同库**白名单区间比较。`base.db` 放行「杀死癌细胞」不会让 `novel.db` 的「杀死」也漏过。
+
 ---
 
 ## 5. 冲突消解
 
-候选集：`(rule, orig_start, orig_end)`，先按 `(rule.id, start, end)` 去重。
+多库合并后，候选集来自不同库，键必须带库名：`(rule.library, rule.id, orig_start, orig_end)`，按此四元组去重（跨库允许 id 重名，不能只用 `rule.id`）。
 
 排序键（升序）：
 
 ```
-(start, -priority, -(end - start), -severity, rule.id)
+(start, -priority, -(end - start), -severity, library_rank, rule.id)
 ```
+
+`library_rank` 是 `--db` 的出现顺序：同优先级、同长度、同严重级时，先传入的库优先，保证结果稳定可解释。
 
 贪心扫描：
 
@@ -129,28 +135,31 @@ for cand in sorted(candidates, key=sort_key):
 
 ---
 
-## 6. 替换与回扫
+## 6. 占位符化与保护区间
 
-替换采用「原文切片拼接」：
+`tokenize` 不把替换词写进文章，而是按命中区间切片拼接占位符：
 
 ```python
 parts, cursor = [], 0
 for m in accepted:
-    parts.append(text[cursor:m.start])
-    parts.append(render_replacement(m))
+    parts.append(escape(text[cursor:m.start]))
+    parts.append(f'${{{{"{m.library}"."{m.rule_id}"}}}}' if m.action != "keep" else text[m.start:m.end])
     cursor = m.end
-parts.append(text[cursor:])
+parts.append(escape(text[cursor:]))
 ```
 
-因此**替换结果不会再被任何规则扫描**，保证：
+因此**占位符内部不会被二次匹配**，保证：
 
-- 不会出现「替换词又被替换」的链式反应；
-- 同一输入重复 `apply` 结果一致（幂等）。
+- ASCII 规则 id（如 `kill`）不会触发新命中；
+- 原文已有的 `${{` 与 `\${{` 视为保护区间，重复 `tokenize` 结果一致（幂等）；
+- `keep` 保留原文，仅报告监控。
 
-代价：如果替换词本身违规，脚本不会自动纠正。用 `lint` 的「自污染检查」在规则阶段拦住：
+渲染阶段单独执行：
 
-- `replacement` / `alternatives` / `styles` 的每个值，归一化后不得包含任何**启用的 literal 规则模式**（含自身模式）。
-- 正则规则无法做完整判定，只做「字面包含」启发式检查并告警。
+- 解析占位符 → 查 `(库名, 规则id)` → 取 `replacement`/`styles`/`alternatives`；
+- 渲染结果**不再回扫**。如果替换词本身违规，脚本不会自动纠正，用 `db check` 的「自污染检查」在规则阶段拦住：
+  - `replacement` / `alternatives` / `styles` 的每个值，归一化后不得包含任何**启用的 literal 规则模式**（含自身模式）。
+  - 正则规则无法做完整判定，只做「字面包含」启发式检查并告警。
 
 ---
 
@@ -166,6 +175,7 @@ parts.append(text[cursor:])
 
 ### 调试建议
 
-- `scan --format json` 看 `start/end/text` 三个字段，确认区间是否正确。
-- 命中异常时先检查：是否被白名单覆盖、是否被同起点更长规则抢走、是否是 `profiles` 未命中。
+- `scan --format json` 看 `library/ruleId/start/end/text`，确认区间与归属是否正确。
+- 命中异常时先检查：是否被同库白名单覆盖、是否被同起点更长规则抢走、是否 `profiles` 未命中、是否被更高优先级库抢走。
 - 归一化问题用「全角 + 零宽 + 空格」三种变体各造一条用例回归。
+- 占位符无法渲染时，用 `db list --db 库名=路径` 确认规则 id 是否存在。
