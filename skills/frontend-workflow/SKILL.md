@@ -1,5 +1,8 @@
 ---
 name: frontend-workflow
+slug: frontend-workflow
+displayName: frontend-workflow
+summary: 统一前端开发工作流 skill：Figma 还原/PRD、工程规范、Swagger 接口定义、测试与用例生成、TAPD 缺陷修复、fw_dev_spec 活文档、多 agent 编排与需求追问澄清。
 version: 1.4.0
 description: 前端开发全流程技能：Figma 设计稿像素级还原、原型转 OpenSpec PRD、前端工程规范（类型/API/状态/安全/性能）、Swagger 接口定义生成、测试与用例生成（两段式，Playwright E2E/单元/组件/视觉回归）、TAPD 缺陷修复、fw_dev_spec 开发计划活文档、多 agent 编排与需求追问澄清。当用户要求 Figma 还原/设计稿转代码、Figma 或 .md 转 OpenSpec PRD、按前端工作流开发、Swagger 接口定义、写测试/生成用例、TAPD 缺陷修复/tapd bugfix、fw_dev_spec 活文档、多 agent 编排、需求拷问/grill 时使用。
 ---
