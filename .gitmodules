@@ -1,0 +1,3 @@
+[submodule "skills/fullstackflow"]
+	path = skills/fullstackflow
+	url = https://github.com/AbyssPan/fullstackflow
