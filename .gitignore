@@ -6,9 +6,6 @@ frontend-workflow-skills.zip
 .codebuddy/
 .sandbox/
 
-# ===== 已独立为单独仓库的 skill（避免被当作 gitlink 纳入） =====
-skills/icon-font-builder/
-
 # ===== Python =====
 __pycache__/
 *.pyc
