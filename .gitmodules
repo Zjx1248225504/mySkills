@@ -7,3 +7,6 @@
 [submodule "skills/frontend-workflow"]
 	path = skills/frontend-workflow
 	url = https://github.com/jfxm-skills/frontend-workflow.git
+[submodule "skills/ui-ux-pro-max-skill"]
+	path = skills/ui-ux-pro-max-skill
+	url = https://github.com/jfxm-skills/ui-ux-pro-max-skill.git
