@@ -25,19 +25,21 @@ my-skills/
 │   ├── tapd-bugfix-workflow/        # [自有] TAPD 缺陷修复标准流程
 │   ├── tapd-bug-auto-fix/           # [自有] TAPD 缺陷全自动修复
 │   ├── watermark/                   # [自有] 图片批量水印
+│   ├── autonomous-game-builder/     # [第三方] 一句话创意 → 可玩游戏的自治开发（HF-code/skills）
 │   └── content-blocks/              # [半成品] 内容创作积木（仅 .pyc 残留，无 SKILL.md）
 ├── dev/                             # 开发过程文档（skill 审查报告 / 工作流分析）
 ├── reports/                         # 技能测评报告
 ├── .codebuddy/plans/                # 历史规划文档（被 .gitignore 忽略但已被跟踪）
 ├── .gitmodules                      # 4 个子模块注册信息
 ├── .gitignore                       # 忽略 zip / .codebuddy / .sandbox / __pycache__
+├── .gitattributes                   # 锁定 autonomous-game-builder 目录为 LF（对齐上游字节）
 └── push-both.ps1                    # gitee master + github main 双远程同步脚本
 ```
 
 本仓库承担三个职责：
 
 1. **托管**：自研 skill 的全部源码（`SKILL.md` + `references/` + `scripts/`）在此维护。
-2. **追踪**：第三方 skill 以子模块登记，只记录 commit 指针，不复制上游代码。
+2. **追踪**：第三方 skill 默认以子模块登记，只记录 commit 指针；当上游是「一个仓库多技能」时，按自有目录原样落地（如 `autonomous-game-builder`，只取其中一份，不引入无关技能）。
 3. **分发**：用 junction 把 `skills/*` 挂进各 Agent 工具的 skills 目录，更新仓库即更新所有端。
 
 ### 1.1 三种来源形态
@@ -131,7 +133,7 @@ my-skills/
 
 ---
 
-### 2.2 仓库自有目录（7 个 + 1 个半成品）
+### 2.2 仓库自有目录（8 个 + 1 个半成品）
 
 #### content-compliance-rewriter · v2.0.0
 
@@ -189,7 +191,19 @@ my-skills/
 - 目录：`SKILL.md` + `assets/`（各平台可执行文件）+ `references/cli-reference.md` + `scripts/`（`run.bat` / `run.sh`）。
 - **仅支持图片水印，不支持文字水印**。
 
-> 2026-11-11：上述三个技能原先是仓库根目录下的游离目录，已统一迁入 `skills/`，仓库不再保留任何根级技能目录。
+#### autonomous-game-builder · 第三方原样引入
+
+把「游戏类型 + 大致玩法」的一句话创意自动扩展为内部制作规格，并在同一次任务内原创开发、实际运行、调试、验收可玩版本（不允许停留在教程、伪代码或策划案）。
+
+- 触发：`做个游戏`、`做一个 FPS / 塔防 / Roguelike / 赛车 / 平台跳跃 / 解谜 / 经营游戏`、`只有大概玩法，剩下的你决定`、`不要追问，做好给我体验`，以及中断后的游戏续作。
+- 结构：`SKILL.md`（目标 / 强制原则 10 条 / 默认决策 8 项 / 工作区与参考边界 / 自动执行流程 6 步 / 长任务与截断防线 / 完成门槛 7 条）+ `references/` 四件套：
+  - `production-brief.md`：一句话输入 → 内部制作契约（核心循环 / 操作 / 状态机 / 关卡波次 / 敌人 / 反馈 / UI / 音效 / 技术 / 性能 / 验收）。
+  - `genre-playbooks.md`：分品类补全（FPS、塔防、Roguelike 等），只读当前类型相关章节。
+  - `continuation.md`：断点续跑，状态文件字段与 `next_action` 恢复规则。
+  - `verification.md`：分交付形态验证（浏览器预览 / Playwright / 本地静态服务 / 离线入口），并区分证据等级。
+- 来源：`https://github.com/HF-code/skills`（`master`，目录 `autonomous-game-builder`）。2026-11-11 原样落地，5 个文件与上游 git blob SHA 逐字节一致；不改正文、不加 `version` 字段，更新方式见第四章。
+
+> 2026-11-11：`tapd-bugfix-workflow`、`tapd-bug-auto-fix`、`watermark` 原先是仓库根目录下的游离目录，已统一迁入 `skills/`，仓库不再保留任何根级技能目录。
 
 ---
 
@@ -250,9 +264,10 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
 | `tapd-bugfix-workflow` | `skills/tapd-bugfix-workflow/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
 | `tapd-bug-auto-fix` | `skills/tapd-bug-auto-fix/` | — | — | — | 未链接 |
 | `watermark` | `skills/watermark/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
+| `autonomous-game-builder` | `skills/autonomous-game-builder/` | ✅ | ✅ | ✅ | 直链（第三方原样引入） |
 | `grill-me` / `grilling` | **不在本仓库** | 📄 | 📄 | 📄 独立目录 | 与本仓库无关（外部 skill） |
 
-> 结论：**被 git 子模块化并真正软链进来的只有 2 个仓库** —— `frontend-workflow`（1 个技能目录）与 `ui-ux-pro-max-skill`（7 个子技能目录）。`fullstackflow`、`icon-font-builder` 虽然也是子模块，但**没有走软链分发**（前者是插件形态，后者指向了一份 `.agents` 内的手装副本）。
+> 结论：**子模块中真正软链进来的只有 2 个仓库** —— `frontend-workflow`（1 个技能目录）与 `ui-ux-pro-max-skill`（7 个子技能目录）。`fullstackflow`、`icon-font-builder` 虽然也是子模块，但**没有走软链分发**（前者是插件形态，后者指向了一份 `.agents` 内的手装副本）。`autonomous-game-builder` 不是子模块，而是按自有目录原样落地并直链三端。
 
 ---
 
@@ -268,6 +283,7 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
    cmd /c rmdir "$env:USERPROFILE\.codebuddy\skills\<skill>"   # 副本目录，请先备份
    New-Item -ItemType Junction -Path "$env:USERPROFILE\.codebuddy\skills\<skill>" -Target "F:\Develop\www\myTools\my-skills\skills\<skill>"
    ```
+7. **`autonomous-game-builder` 是第三方原样落地、非子模块**：上游 `HF-code/skills` 一个仓库含多个技能，子模块会把无关技能一并引入，因此按「自有目录」直接提交 5 个文件（`SKILL.md` + `references/` 四件套），内容不改造。更新方式：重新下载 raw → 用 `git hash-object` 与上游 blob SHA 比对 → 一致才提交。目录已由根 `.gitattributes` 锁定 `eol=lf`，避免本机 `core.autocrlf=true` 在 checkout 时把 LF 转 CRLF 导致字节漂移。
 
 ---
 

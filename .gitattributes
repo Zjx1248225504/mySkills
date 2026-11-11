@@ -1,0 +1,6 @@
+# 行尾策略
+#
+# 第三方原样引入的技能需与上游逐字节一致：上游 raw 为 LF，而本机
+# core.autocrlf=true 会在 checkout 时把 LF 转成 CRLF，导致文件长度与
+# blob SHA 漂移（校验脚本会判失败）。因此这些目录强制 LF。
+skills/autonomous-game-builder/** text eol=lf
