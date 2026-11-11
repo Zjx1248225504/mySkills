@@ -132,7 +132,42 @@ browser = p.chromium.launch(headless=True,
 2. **PowerShell 下 NativeCommandError 噪音**：`deno` 把进度写到 stderr，`2>&1` 后会被 PowerShell 包装成
    `NativeCommandError` 红字；只要 `exitCode=0` 就不是失败，可用 `2>$null` 或在调用后显式检查 `$LASTEXITCODE`。
 
-## 10. 未验证项（不要当成结论）
+## 10. 子目录页面的 CSS / JS 404（跨目录相对路径被改写丢段）
+
+**现象**：站点首页正常，但 `entries/`、`tags/` 这类**子目录下的页面**丢样式、主题脚本不生效；DevTools 里资源请求 404，
+URL 形如 `https://cdn.rthe.cn/uncached-<ts>/<site>/site.<hash>.css` —— 注意路径里**没有 `assets/` 段**。
+
+**判定**：托管方会把页面内的本地 `<link>` / `<script>` 引用改写到自家 CDN，但对**跨目录相对路径**（`../`）解析有缺陷，
+会把 `assets/` 段一并吞掉。同一次部署的实测对照：
+
+| 页面 | 本地 HTML 引用 | 线上改写结果 | 结果 |
+| --- | --- | --- | --- |
+| 根页面（`index.html`） | `assets/site.<hash>.css` | `cdn.rthe.cn/cached-<hash>/<site>/assets/site.<hash>.css` | 200 ✅ |
+| 子目录页面（`entries/x.html`） | `../assets/site.<hash>.css` | `cdn.rthe.cn/uncached-<ts>/<site>/site.<hash>.css`（丢 `assets/`） | 404 ❌ |
+
+补充判定线索：被正确改写的资源走 `cached-<hash>` 前缀，解析失败的回退成 `uncached-<时间戳>`（每次请求都变）——
+看到 `uncached-` + 路径少了目录段，基本就是这个坑。
+
+**规避**：**部署副本**里把资源引用统一改成**站点根绝对路径** `/assets/…`，两种改写结果都能命中：
+
+```js
+// 逐页 HTML 改写（只动部署副本，不动构建产物）
+html.replace(/((?:href|src)=["'])(?:\.\.\/)+assets\//g, '$1/assets/')
+    .replace(/((?:href|src)=["'])assets\//g, '$1/assets/');
+```
+
+- 托管方继续改写 → `…/<site>/assets/…`（200，实测）；
+- 托管方不改写 → 浏览器回源 `/assets/…`（200，实测）。
+
+要点：
+
+- **只在部署用的中转目录里改**（如 `.tmp/deploy-site`），构建产物保持相对路径 —— 否则 `file://` 双击打开会指向磁盘根、
+  部署到子路径也会失效。
+- 只改写 `href` / `src` 里的 `assets/`，**站内导航**（`../index.html`、`../tags/…`）不要动，浏览器本就能正确解析。
+- 改写后做一次兜底断言：副本里不应残留 `../assets/`，残留即报错退出。
+- 校验方式：抓一张子目录页面 HTML，确认资源是 `/assets/…` 或 `…/<site>/assets/…`，再 `curl -I` 该 URL 得 200。
+
+## 11. 未验证项（不要当成结论）
 
 - Gitee Go 流水线文件的**确切语法与触发配置**：官网只给了「在哪里配变量」，模板 `assets/gitee-go.deploy.yml` 为骨架，落地前需按 Gitee Go 文档校准并跑一次真实提交。
 - GitHub / GitLab 两套模板的**实际运行**：按官方语法书写，但在本技能编写时**未在真实 CI 上执行过**。

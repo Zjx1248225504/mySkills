@@ -81,6 +81,9 @@ node <skill-dir>/scripts/verify-deploy.mjs --url https://<site>/ --dist <产物�
 | 产物是否真的上去了（资源清单 / 字节数） | 本技能的 `verify-deploy.mjs` | 零依赖 HTTP，可放进 CI |
 | 页面是否真的能跑（渲染、交互、业务逻辑） | `webapp-testing` 技能（Playwright） | 需要真浏览器；注意无头 UA / HTTP2 两个坑 |
 
+> 站点含**子目录页面**（`entries/`、`docs/`、`tags/` 等）时，首页通过不代表没事：托管方改写资源时对 `../` 解析有缺陷，
+> 子页面会丢 CSS / JS。抽查一张子页面的资源请求（`troubleshooting.md` 第 10 条）。
+
 ## 5. 推送即部署（可选）
 
 需要**两件事**都做完：
@@ -115,5 +118,6 @@ node <skill-dir>/scripts/verify-deploy.mjs --url https://<site>/ --dist <产物�
 - [ ] `site list` 能列出目标站点（说明密钥 + `--site` 都对）
 - [ ] `pnpm run deploy` 退出码 0，输出含 `All files uploaded.` 与 `Done.`
 - [ ] `verify-deploy.mjs` 通过（入口 chunk 的体积告警属预期）
+- [ ] 站点含子目录页面时：子页面（如 `entries/x.html`）的 CSS / JS 无 404 —— 资源引用为 `/assets/…` 或 `…/<site>/assets/…`
 - [ ] 真浏览器打开站点，能渲染并跑通一个业务动作（交给 `webapp-testing`）
 - [ ] 若启用推送部署：平台变量已加 + 流水线已提交 + 用一次真实提交验证过

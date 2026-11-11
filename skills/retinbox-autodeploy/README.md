@@ -2,8 +2,8 @@
 
 把 Web 项目的构建产物接入**热铁盒网页托管（Retinbox Web Hosting）自动部署**的复用技能。
 
-解决的问题：接入这件事第一次做要翻官网、试命令、踩几个不明所以的坑（403、体积对不上、`pnpm deploy` 跑错东西），
-第二次做还得重来一遍。这个技能把这些知识固化进 `SKILL.md` + `references/`，
+解决的问题：接入这件事第一次做要翻官网、试命令、踩几个不明所以的坑（403、体积对不上、`pnpm deploy` 跑错东西、
+子目录页面 CSS/JS 404），第二次做还得重来一遍。这个技能把这些知识固化进 `SKILL.md` + `references/`，
 并把「配置落地」和「上线校验」做成两个零依赖脚本，**下次只需一句话**。
 
 ## 触发方式（刻意收窄）
@@ -31,12 +31,12 @@ Copy-Item -Recurse -Force "F:\Develop\www\myTools\my-skills\skills\retinbox-auto
 
 ```
 retinbox-autodeploy/
-├── SKILL.md                          # 触发条件 / 决策分支 / 五步流程 / 五个坑 / 脚本用法
+├── SKILL.md                          # 触发条件 / 决策分支 / 五步流程 / 六个坑 / 脚本用法
 ├── references/
 │   ├── official-docs.md              # 官网「自动部署」文档要点（命令、参数、向导、CI 变量位置）
 │   ├── cli-reference.md              # CLI 实测帮助输出、非交互能力、输出语义、退出码与耗时
 │   ├── workflow.md                   # 端到端流程（单包 / monorepo / 向导回退 / CI / 密钥轮换）
-│   └── troubleshooting.md            # 403、注入、headless、pnpm deploy、深链回退 等排障清单
+│   └── troubleshooting.md            # 403、注入、headless、pnpm deploy、子目录资源 404、深链回退 等排障清单
 ├── scripts/
 │   ├── setup-deploy.mjs              # 幂等接入：探测 → 密钥 → 忽略守卫 → 写 .env / 注入 deploy 脚本
 │   └── verify-deploy.mjs             # 上线校验：线上 vs 本地产物比对（零依赖，可进 CI）

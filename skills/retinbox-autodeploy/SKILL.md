@@ -1,7 +1,7 @@
 ---
 name: retinbox-autodeploy
-version: 1.0.1
-description: 把 Web 项目的构建产物（dist 等）接入「热铁盒网页托管（Retinbox Web Hosting）」的自动部署，覆盖配置生成与校验、一键部署、上线后比对线上与本地产物、排查部署失败（403 / 资源被注入 / 深链回退）。**触发条件从严：只有用户手动调用本 skill，或明确提到「热铁盒 / Retinbox / 热铁盒自动部署 / 部署到热铁盒」等指名道姓的关键词时才使用**；泛化的「部署一下 / 上线 / 静态托管 / 推送即部署 / 404 与资源不一致」**不是**触发信号，未点名平台时不要加载本 skill。
+version: 1.0.2
+description: 把 Web 项目的构建产物（dist 等）接入「热铁盒网页托管（Retinbox Web Hosting）」的自动部署，覆盖配置生成与校验、一键部署、上线后比对线上与本地产物、排查部署失败（403 / 资源被注入 / 子目录资源 404 / 深链回退）。**触发条件从严：只有用户手动调用本 skill，或明确提到「热铁盒 / Retinbox / 热铁盒自动部署 / 部署到热铁盒」等指名道姓的关键词时才使用**；泛化的「部署一下 / 上线 / 静态托管 / 推送即部署 / 404 与资源不一致」**不是**触发信号，未点名平台时不要加载本 skill。
 ---
 
 # 热铁盒（Retinbox）网页托管自动部署
@@ -102,15 +102,16 @@ node <skill-dir>/scripts/verify-deploy.mjs --url https://<site>/ --dist <产物�
 
 ### 5. 排障
 
-先读 `references/troubleshooting.md`。最常见的三类现象：非浏览器请求 403、入口脚本被注入导致体积不符、无头浏览器被拦。
+先读 `references/troubleshooting.md`。最常见的四类现象：非浏览器请求 403、入口脚本被注入导致体积不符、无头浏览器被拦、子目录页面 CSS/JS 404（资源引用被改写丢段）。
 
-## 四、必须记住的五个坑
+## 四、必须记住的六个坑
 
 1. **`pnpm deploy` ≠ 部署脚本**：pnpm 自带同名内建子命令会覆盖同名 script → 一律写 `pnpm run deploy`。
 2. **非浏览器请求返回 403**：裸 `curl` 会拿到 `Server: retinbox` 的「Request Blocked」拦截页 → 命令行校验必须带浏览器 `User-Agent`（+ `Accept`）。
 3. **部分 JS 被托管方注入**：被首页引用到的较大 JS（实测入口 + `utils` + `vault`）会被**前置**一段约 160–225 KB 的混淆保护代码，路径也被改写成 `/cached-<hash>/<site>/assets/…`；**文件去空白后的尾部与本地逐字一致**，CSS 与懒加载 chunk 则逐字节相同。→ 判定规则是「**线上更大 + 尾部一致 ⇒ 同一份产物**」，别写死「只有入口 chunk 会被注入」。
 4. **无头浏览器默认被拦**：默认 UA 含 `HeadlessChrome` 且走 HTTP/2 会 `ERR_HTTP2_PROTOCOL_ERROR` → 用真实 UA + `--disable-http2`（Playwright 另加 `--disable-blink-features=AutomationControlled`）。
 5. **`--build` / `--outdir` 都相对「执行目录」**：monorepo 在根执行就得用根的聚合脚本名与相对根的产物路径；且**不要在部署脚本里再串一次构建**（`--build` 已代劳，失败即取消部署）。
+6. **子目录页面的资源引用会被改写坏**：托管方改写 `<link>` / `<script>` 时对跨目录相对路径解析有缺陷 —— `../assets/site.<hash>.css` 被改成 `…/<site>/site.<hash>.css`（丢掉 `assets/` 段）→ 404，表现为**首页正常、`entries/` 等子目录页面丢样式与脚本**。规避：在**部署副本**里把资源引用改成站点根绝对路径 `/assets/…`（构建产物仍保持相对路径，供 `file://` 双击与子路径托管）。详见 `references/troubleshooting.md` 第 10 条。
 
 ## 五、脚本用法速查
 
