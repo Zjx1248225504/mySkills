@@ -26,6 +26,7 @@ my-skills/
 │   ├── tapd-bug-auto-fix/           # [自有] TAPD 缺陷全自动修复
 │   ├── watermark/                   # [自有] 图片批量水印
 │   ├── autonomous-game-builder/     # [第三方] 一句话创意 → 可玩游戏的自治开发（HF-code/skills）
+│   ├── fsflow-standalone/           # [自有] fullstackflow 的无插件通用入口（8 Phase 工作流）
 │   └── content-blocks/              # [半成品] 内容创作积木（仅 .pyc 残留，无 SKILL.md）
 ├── dev/                             # 开发过程文档（skill 审查报告 / 工作流分析）
 ├── reports/                         # 技能测评报告
@@ -133,7 +134,7 @@ my-skills/
 
 ---
 
-### 2.2 仓库自有目录（8 个 + 1 个半成品）
+### 2.2 仓库自有目录（9 个 + 1 个半成品）
 
 #### content-compliance-rewriter · v2.0.0
 
@@ -203,6 +204,16 @@ my-skills/
   - `verification.md`：分交付形态验证（浏览器预览 / Playwright / 本地静态服务 / 离线入口），并区分证据等级。
 - 来源：`https://github.com/HF-code/skills`（`master`，目录 `autonomous-game-builder`）。2026-11-11 原样落地，5 个文件与上游 git blob SHA 逐字节一致；不改正文、不加 `version` 字段，更新方式见第四章。
 
+#### fsflow-standalone · v1.0.0
+
+给 `skills/fullstackflow`（插件形态）做的**无插件通用入口**：用触发词替代 `/fsflow:*` 斜杠命令，用真实绝对路径替代 `${CLAUDE_PLUGIN_ROOT}`，使 8 Phase 工作流可以直接从 skills 目录调用。
+
+- 入口：`SKILL.md` 承载「`<FSFLOW_ROOT>` 解析（环境变量 → 默认路径 → Glob 探测）→ 意图路由 → 路径替换规则 → 门控自觉约束」。
+- 配套：`skills/fullstackflow/plugins/fsflow/skills/` 下 16 个子技能（`harness-*` / `kb-*` / 规范类）已逐条 junction 到三端，可被语义触发。
+- **降级**：无 `/fsflow:*` 斜杠命令；`hooks/hooks.json` 不自动执行（编辑守卫、dev-pass 限域、产出物校验、会话恢复均需按 SKILL.md 自觉执行）；6 个 Agent 改为读 `agents/<角色>.md` 注入 Task；`output-style` 不生效。
+- 脚本不依赖插件环境变量（全库 `process.env.CLAUDE_PLUGIN_ROOT` 零命中），因此无需改上游代码：所有命令按 `<FSFLOW_ROOT>/scripts/...` 绝对路径执行即可。
+- 6 个 Agent 以**目录 junction** 挂在 `~/.agents/agents`（`plugins/fsflow/agents/` 整体直链）：`requirement-analyst` / `task-planner` / `fullstack-developer` / `code-reviewer` / `test-engineer` / `release-assistant`。
+
 > 2026-11-11：`tapd-bugfix-workflow`、`tapd-bug-auto-fix`、`watermark` 原先是仓库根目录下的游离目录，已统一迁入 `skills/`，仓库不再保留任何根级技能目录。
 
 ---
@@ -265,9 +276,11 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
 | `tapd-bug-auto-fix` | `skills/tapd-bug-auto-fix/` | — | — | — | 未链接 |
 | `watermark` | `skills/watermark/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
 | `autonomous-game-builder` | `skills/autonomous-game-builder/` | ✅ | ✅ | ✅ | 直链（第三方原样引入） |
+| `fsflow-standalone` | `skills/fsflow-standalone/` | ✅ | ✅ | ✅ | 直链（无插件降级入口） |
+| fsflow 的 16 个子技能 | `skills/fullstackflow/plugins/fsflow/skills/*` | ✅ 16 项 | ✅ 16 项 | ✅ 16 项 | 直链（`harness-*` / `kb-*` / 规范类） |
 | `grill-me` / `grilling` | **不在本仓库** | 📄 | 📄 | 📄 独立目录 | 与本仓库无关（外部 skill） |
 
-> 结论：**子模块中真正软链进来的只有 2 个仓库** —— `frontend-workflow`（1 个技能目录）与 `ui-ux-pro-max-skill`（7 个子技能目录）。`fullstackflow`、`icon-font-builder` 虽然也是子模块，但**没有走软链分发**（前者是插件形态，后者指向了一份 `.agents` 内的手装副本）。`autonomous-game-builder` 不是子模块，而是按自有目录原样落地并直链三端。
+> 结论：**子模块中真正软链进来的只有 2 个仓库** —— `frontend-workflow`（1 个技能目录）与 `ui-ux-pro-max-skill`（7 个子技能目录）。`icon-font-builder` 虽然也是子模块，但**没有走软链分发**（指向了一份 `.agents` 内的手装副本）；`fullstackflow` 本体是插件形态，但通过 `fsflow-standalone` 包装把 16 个子技能直链到三端（命令与 hook 不生效）。`autonomous-game-builder` 不是子模块，而是按自有目录原样落地并直链三端。
 
 ---
 
@@ -275,7 +288,7 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
 
 1. **`icon-font-builder` 双份代码**：仓库里是子模块，但三端链接的目标都是 `C:\Users\HP\.agents\skills\icon-font-builder`（含 `node_modules` 的独立副本）。改动容易只改到副本或只改到子模块，**生效前先确认改的是哪一份**；若统一，建议改为直链 `skills/icon-font-builder/`。
 2. **`content-blocks` 是空壳**：只有 `.pyc` 残留，无 `SKILL.md`、无源文件、未进入版本库，但 `.agents`/`.codebuddy` 已挂了 junction。重做前不会被任何 Agent 识别为可用技能。
-3. **`fullstackflow` 不走 junction**：它需要插件清单与 marketplace 安装（`/plugin install fsflow@fullstackflow-marketplace`），软链单个目录不会生效。
+3. **`fullstackflow` 本体不走 junction**：它是插件形态（根目录无 `SKILL.md`），完整能力（`/fsflow:*` 命令 + hook 门控 + 6 个 Agent）依赖 marketplace 安装（`/plugin marketplace add AbyssPan/fullstackflow` + `/plugin install fsflow@fullstackflow-marketplace`）。只想用技能能力时走 `skills/fsflow-standalone/` 包装 + 16 个子技能直链（见 2.2 / 3.3），代价是无斜杠命令、hook 不自动执行。6 个 Agent 另以目录 junction 挂在 `~/.agents/agents`（Windows 下文件级软链需管理员权限，故用目录级 junction 整体直链）。
 4. **`vz-agents-skills/` 已删除**：历史上作为 gitlink 存在，已在提交 `e1a8e6f` 移除，空目录于 2026-11-11 清理，不再存在。
 5. **`.codebuddy/` 被忽略但已被跟踪**：`.gitignore` 里有 `.codebuddy/`，然而 `plans/` 下的历史计划文档早已入库，`git status` 不会提示、`push-both.ps1` 也不同步它（只同步 `skills/` 与 `dev/`）。新增文件前先确认是否要被跟踪。
 6. **部分技能在宿主里是旧副本**：`retinbox-autodeploy`、`webnovel-crafter`（宿主为 `webnovel-crafter-1.2.0`）、`tapd-bugfix-workflow`、`watermark` 在 `~/.codebuddy/skills` 下都是**普通目录副本**，不会跟随仓库更新，需要手工同步或改建 junction。其中 `tapd-bugfix-workflow` 的宿主副本仍是脱敏前的旧文案（含真实开发人员姓名），仓库版本为准；改建 junction 前先去重并确认无本地改动：
