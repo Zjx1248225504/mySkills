@@ -20,6 +20,7 @@ my-skills/
 │   ├── ui-ux-pro-max-skill/         # [子模块] 设计智能合集（内含 7 个子技能）
 │   ├── content-compliance-rewriter/ # [自有] 内容合规降敏（v2.0.0）
 │   ├── webnovel-crafter/            # [自有] 小说创作（v1.2.1）
+│   ├── novel-writing-expert/        # [自有] 小说写作专家：类型预设 + 文风语料（v1.1.1）
 │   ├── retinbox-autodeploy/         # [自有] 热铁盒网页托管部署（v1.0.1）
 │   ├── gitpush/                     # [自有] /gitpush 一键提交并推送（v1.0.1）
 │   ├── tapd-bugfix-workflow/        # [自有] TAPD 缺陷修复标准流程
@@ -134,7 +135,7 @@ my-skills/
 
 ---
 
-### 2.2 仓库自有目录（9 个 + 1 个半成品）
+### 2.2 仓库自有目录（10 个 + 1 个半成品）
 
 #### content-compliance-rewriter · v2.0.0
 
@@ -152,6 +153,17 @@ my-skills/
 章节制小说创作（都市/修仙/玄幻/科幻/悬疑/言情/历史，爽文作为可选专项）。自动完善提示词，用 `.learnings/` 记忆系统维护角色、地点、情节的连续性，支持写作卡文时的灵感续写与多分支剧情发散。
 
 关键约定：`output/` 与 `.learnings/` 均落在**当前小说项目根目录（CWD）**，不是 skill 安装目录，保证每部作品互不干扰。基于 `ityhg/novel-generator` 二次开发。
+
+#### novel-writing-expert · v1.1.1
+
+按小说类型注入「专家预设 + 原创文风语料」的写作技能，与 `webnovel-crafter` **完全独立、职责互补**：本技能只做 prompt 注入层（类型识别 → 加载 1 份预设 + 1 份语料 → 拼装提示词 → 写作 → 自检），不接管大纲规划、`.learnings/` 连续性记忆与章节审查。
+
+- 内置 9 类启用类型：仙侠修真、武侠、都市、言情、悬疑、犯罪、玄幻、历史架空、穿越；每类一份 `presets/<id>.md`（人设原句 + 创作要求 + 子类型差异 + 开篇钩子 + 雷区 + 可复制提示词片段）与一份 `styles/<id>.md`（文风画像 + 句式正反例 + 意象词表 + 对白规则 + **3~5 段原创示范段落** + 禁用清单 + 可调参数）。
+- **预留模板 demo**：额外登记 `demo`（示例题材，`enabled: false`，不参与识别），`presets/demo.md` 每个小节都写「要求 + 本例怎么填」，`styles/demo.md` 含四段原创示范段落——新增类型直接复制这两个文件整体替换内容即可。
+- **唯一真源**：类型清单只维护在 `manifest.json`（id/别名/关键词/子类型/文件路径/`styleVariants`），文档不重复词表。
+- **可扩展**：新增类型 = manifest 加一条 + 复制 `presets/demo.md`、`styles/demo.md`（或 `assets/` 两个空白表单）+ 跑校验，不改代码；`scripts/validate_manifest.py` 校验结构、孤儿文件、缺失章节、示范段落数量、变体路径，并支持 `--list` / `--match "需求"`（类型识别预演）/ `--strict`。
+- 协议层：`references/genre-index.md`（识别与歧义消解，如玄幻 vs 仙侠、悬疑 vs 犯罪）、`prompt-assembly.md`（拼装模板 + 风格强度三档）、`combining-genres.md`（主/副类型融合）、`style-guide.md`（可量化文风维度 + 通用 AI 味清单）、`quality-checklist.md`（写作前后清单与五维评分）、`extending.md`（扩展与版本兼容）。
+- 红线：所有示范段落为原创，不摘录已有作品；犯罪/悬疑不提供可操作的危险手法细节。
 
 #### retinbox-autodeploy · v1.0.1
 
@@ -272,6 +284,7 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
 | `gitpush` | `skills/gitpush/` | — | — | — | 未链接 |
 | `retinbox-autodeploy` | `skills/retinbox-autodeploy/` | 📄 同名副本目录 | — | — | 未链接 |
 | `webnovel-crafter` | `skills/webnovel-crafter/` | 📄 `webnovel-crafter-1.2.0` 副本 | — | — | 未链接 |
+| `novel-writing-expert` | `skills/novel-writing-expert/` | ✅ | — | — | 直链（另挂 `~/.config/opencode/skills`、`~/.dsh/skills`） |
 | `tapd-bugfix-workflow` | `skills/tapd-bugfix-workflow/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
 | `tapd-bug-auto-fix` | `skills/tapd-bug-auto-fix/` | — | — | — | 未链接 |
 | `watermark` | `skills/watermark/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |

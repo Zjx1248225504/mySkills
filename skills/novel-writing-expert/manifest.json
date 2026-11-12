@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-12",
+  "skill": {
+    "name": "novel-writing-expert",
+    "version": "1.2.0",
+    "language": "zh-CN",
+    "excerptTarget": "每种类型 3~5 段原创示范段落，单段 120~400 字"
+  },
+  "conventions": {
+    "personaTemplate": "你是一位擅长创作{name}小说的专家。请按照以下要求创作：",
+    "idPattern": "^[a-z][a-z0-9-]*$",
+    "presetPath": "presets/{id}.md",
+    "stylePath": "styles/{id}.md"
+  },
+  "genres": [
+    {
+      "id": "xianxia",
+      "name": "仙侠修真",
+      "enabled": true,
+      "persona": "你是一位擅长创作仙侠修真小说的专家。请按照以下要求创作：",
+      "preset": "presets/xianxia.md",
+      "style": "styles/xianxia.md",
+      "aliases": ["仙侠", "修真", "修仙", "仙修"],
+      "keywords": ["灵根", "筑基", "金丹", "元婴", "化神", "渡劫", "飞升", "宗门", "掌门", "长老", "内门", "外门", "剑修", "丹修", "符箓", "法宝", "灵石", "洞天福地", "散修", "魔道", "妖修"],
+      "subgenres": ["古典仙侠", "凡人流修真", "升级流", "宗门流", "剑修流", "丹修流", "洪荒"]
+    },
+    {
+      "id": "wuxia",
+      "name": "武侠",
+      "enabled": true,
+      "persona": "你是一位擅长创作武侠小说的专家。请按照以下要求创作：",
+      "preset": "presets/wuxia.md",
+      "style": "styles/wuxia.md",
+      "aliases": ["武侠", "江湖", "侠客"],
+      "keywords": ["内力", "真气", "轻功", "点穴", "暗器", "门派", "镖局", "掌门", "帮主", "侠客", "刀客", "剑客", "江湖", "恩怨", "朝廷", "锦衣卫", "少林", "武当", "丐帮"],
+      "subgenres": ["传统武侠", "新派武侠", "江湖恩怨", "朝堂武侠", "复仇流", "镖局行"]
+    },
+    {
+      "id": "urban",
+      "name": "都市",
+      "enabled": true,
+      "persona": "你是一位擅长创作都市小说的专家。请按照以下要求创作：",
+      "preset": "presets/urban.md",
+      "style": "styles/urban.md",
+      "aliases": ["都市", "现代都市", "都市异能"],
+      "keywords": ["公司", "集团", "总裁", "职场", "商战", "校园", "直播", "娱乐圈", "医院", "警局", "富二代", "赘婿", "兵王", "神医", "修仙者", "灵异"],
+      "subgenres": ["都市异能", "都市修仙", "商战职场", "校园", "娱乐圈", "神医", "兵王", "赘婿", "都市灵异"]
+    },
+    {
+      "id": "romance",
+      "name": "言情",
+      "enabled": true,
+      "persona": "你是一位擅长创作言情小说的专家。请按照以下要求创作：",
+      "preset": "presets/romance.md",
+      "style": "styles/romance.md",
+      "aliases": ["言情", "爱情", "甜宠", "古言", "现言"],
+      "keywords": ["婚约", "暗恋", "初恋", "追妻", "破镜重圆", "先婚后爱", "豪门", "总裁", "甜宠", "虐恋", "宫斗", "宅斗", "青梅竹马", "白月光", "替身"],
+      "subgenres": ["现代言情", "古代言情", "甜宠", "虐恋", "破镜重圆", "先婚后爱", "豪门世家", "宫斗宅斗"]
+    },
+    {
+      "id": "suspense",
+      "name": "悬疑",
+      "enabled": true,
+      "persona": "你是一位擅长创作悬疑小说的专家。请按照以下要求创作：",
+      "preset": "presets/suspense.md",
+      "style": "styles/suspense.md",
+      "aliases": ["悬疑", "推理", "惊悚", "怪谈"],
+      "keywords": ["命案", "密室", "凶手", "线索", "嫌疑人", "侦探", "刑警", "法医", "失踪", "诡计", "不在场证明", "心理", "幻觉", "规则怪谈", "无限流"],
+      "subgenres": ["本格推理", "社会派", "心理悬疑", "刑侦悬疑", "密室", "无限流", "规则怪谈"]
+    },
+    {
+      "id": "crime",
+      "name": "犯罪",
+      "enabled": true,
+      "persona": "你是一位擅长创作犯罪小说的专家。请按照以下要求创作：",
+      "preset": "presets/crime.md",
+      "style": "styles/crime.md",
+      "aliases": ["犯罪", "罪案", "黑帮", "警匪"],
+      "keywords": ["卧底", "缉毒", "诈骗", "洗钱", "走私", "黑帮", "杀手", "帮派", "审讯", "证据链", "检察官", "律师", "法庭", "复仇", "绑架"],
+      "subgenres": ["警匪缉毒", "卧底", "黑帮江湖", "经济犯罪", "罪案纪实", "法理博弈", "复仇犯罪"]
+    },
+    {
+      "id": "erotic-crime",
+      "name": "犯罪情色",
+      "enabled": true,
+      "persona": "你是一位擅长创作犯罪情色小说的专家。请按照以下要求创作：",
+      "preset": "presets/erotic-crime.md",
+      "style": "styles/erotic-crime.md",
+      "aliases": ["犯罪情色", "情色", "色情", "官能", "艳尸"],
+      "keywords": ["奸杀", "尸奸", "偷情", "出轨", "内衣", "丝袜", "裸体", "乳房", "小穴", "乳尖", "高潮", "射精", "交合", "性爱", "前戏", "潮吹"],
+      "subgenres": ["都市情色", "奸杀犯罪", "艳尸流", "官能悬疑", "出轨偷情"]
+    },
+    {
+      "id": "fantasy",
+      "name": "玄幻",
+      "enabled": true,
+      "persona": "你是一位擅长创作玄幻小说的专家。请按照以下要求创作：",
+      "preset": "presets/fantasy.md",
+      "style": "styles/fantasy.md",
+      "aliases": ["玄幻", "异世", "奇幻", "西幻"],
+      "keywords": ["斗气", "魔法", "神魔", "异界", "大陆", "帝国", "学院", "魔兽", "龙族", "位面", "神格", "系统", "面板", "签到", "争霸", "武魂"],
+      "subgenres": ["东方玄幻", "异世大陆", "斗气魔法", "神魔争霸", "学院流", "系统流", "争霸流", "西幻"]
+    },
+    {
+      "id": "historical",
+      "name": "历史架空",
+      "enabled": true,
+      "persona": "你是一位擅长创作历史架空小说的专家。请按照以下要求创作：",
+      "preset": "presets/historical.md",
+      "style": "styles/historical.md",
+      "aliases": ["历史", "架空历史", "古代", "权谋"],
+      "keywords": ["王朝", "皇帝", "太子", "宰相", "将军", "边关", "朝堂", "权谋", "变法", "科举", "藩王", "战争", "粮草", "州县", "世家"],
+      "subgenres": ["王朝争霸", "朝堂权谋", "种田基建", "军事战争", "世家门阀", "架空王朝"]
+    },
+    {
+      "id": "timetravel",
+      "name": "穿越",
+      "enabled": true,
+      "persona": "你是一位擅长创作穿越小说的专家。请按照以下要求创作：",
+      "preset": "presets/timetravel.md",
+      "style": "styles/timetravel.md",
+      "aliases": ["穿越", "快穿", "穿书", "重生"],
+      "keywords": ["穿越", "穿书", "系统", "任务", "位面", "古代", "现代", "身份互换", "金手指", "重生", "回到过去", "平行世界"],
+      "subgenres": ["古代穿越", "异世穿越", "快穿任务", "穿书", "系统流", "平行世界"]
+    },
+    {
+      "id": "demo",
+      "name": "示例题材",
+      "enabled": false,
+      "demo": true,
+      "persona": "你是一位擅长创作示例题材小说的专家。请按照以下要求创作：",
+      "preset": "presets/demo.md",
+      "style": "styles/demo.md",
+      "aliases": ["示例题材", "示例类型", "模板类型"],
+      "keywords": ["示例", "模板", "占位", "末世", "废土", "丧尸", "避难所", "物资", "变异", "安全区"],
+      "subgenres": ["丧尸生存", "辐射废土", "基地经营", "公路流"]
+    }
+  ],
+  "combos": [
+    {
+      "primary": "timetravel",
+      "secondary": ["historical"],
+      "note": "穿越到古代：主类型取穿越（现代人视角与反差），历史架空提供时代质感与权力结构。"
+    },
+    {
+      "primary": "suspense",
+      "secondary": ["crime"],
+      "note": "刑侦/罪案悬疑：悬疑决定信息差与谜题结构，犯罪提供程序细节与法理张力。"
+    },
+    {
+      "primary": "crime",
+      "secondary": ["erotic-crime"],
+      "note": "犯罪+情色：犯罪定案件框架与时间压力，情色提供身体描写与过程细度；受审对象或核心证人是女性时最有效。"
+    },
+    {
+      "primary": "urban",
+      "secondary": ["romance"],
+      "note": "都市情感：都市提供职业与阶层底色，言情提供关系推进节奏。"
+    },
+    {
+      "primary": "xianxia",
+      "secondary": ["romance"],
+      "note": "仙侠情感：仙侠定力量体系与世界观，言情只取关系线与情绪节拍。"
+    },
+    {
+      "primary": "fantasy",
+      "secondary": ["timetravel"],
+      "note": "异世穿越：玄幻/异界定规则，穿越提供外来者视角与信息落差。"
+    }
+  ]
+}
