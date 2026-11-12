@@ -101,12 +101,45 @@ def check_links(path: Path) -> None:
 
 
 def match_text(text: str, genres: list[dict]) -> dict:
-    """按 references/genre-index.md 的规则粗排类型，仅做字符串命中，供人工核对。"""
+    """按 references/genre-index.md 的规则粗排类型，仅做字符串命中，供人工核对。
+
+    带 modifier: true 的类型（只管文风与性场面、不管时代）命中后不抢主类型，
+    而是被提升为叠加层，避免「玄幻+奸杀」这类需求丢掉情色语料。
+
+    两条例外（否则会被子串误伤或整条哑火）：
+    1. 某次别名命中被另一类型更长的别名覆盖时（「犯罪情色」里的「犯罪」），这次出现不算。
+       逐次按区间判定，因此「犯罪小说的提示词」仍算犯罪命中。
+    2. 修饰类型自身得分 ≥ 4、且没有其它非修饰类型达到该分时，它自己当主类型。
+    """
+    def covered(start: int, alias: str, longer: list[str]) -> bool:
+        return any(
+            other in text
+            for other in longer
+            if alias in other
+            and text.find(other) <= start < text.find(other) + len(other)
+            and len(other) > len(alias)
+        )
+
+    all_aliases = [a for g in genres if g.get("enabled", True) for a in g.get("aliases", [])]
+
+    def scan_aliases(aliases: list[str]) -> list[tuple[int, str]]:
+        hits: list[tuple[int, str]] = []
+        for a in aliases:
+            if not a:
+                continue
+            start = text.find(a)
+            if start < 0:
+                continue
+            if covered(start, a, all_aliases):
+                continue
+            hits.append((start, a))
+        return hits
+
     candidates: list[dict] = []
     for g in genres:
         if not g.get("enabled", True):
             continue
-        alias_hits = [(text.find(a), a) for a in g.get("aliases", []) if a and a in text]
+        alias_hits = scan_aliases(g.get("aliases", []))
         kw_hits = [k for k in g.get("keywords", []) if k and k in text]
         sub_hits = [s for s in g.get("subgenres", []) if s and s in text]
         if not (alias_hits or kw_hits or sub_hits):
@@ -119,6 +152,7 @@ def match_text(text: str, genres: list[dict]) -> dict:
                 "name": g.get("name", ""),
                 "score": score,
                 "alias_pos": first_alias,
+                "modifier": bool(g.get("modifier")),
                 "alias": "、".join(a for _, a in sorted(alias_hits)) or "-",
                 "keyword": "、".join(kw_hits[:5]) or "-",
                 "sub": "、".join(sub_hits) or "-",
@@ -131,19 +165,42 @@ def match_text(text: str, genres: list[dict]) -> dict:
         return {"primary": "未识别", "secondary": "无", "evidence": "无命中，按 references/genre-index.md 第五节处理", "ranking": []}
 
     candidates.sort(key=lambda c: (-c["score"], c["alias_pos"]))
-    best = candidates[0]
-    secondary = [
-        c["name"]
-        for c in candidates[1:]
-        if c["score"] >= 2 and best["score"] - c["score"] <= 1
-    ][:2]
+
+    # 修饰类型自己得分够高、且无人能压过它时，由它当主类型（保留情色语料）。
+    top_mod = next((c for c in candidates if c["modifier"]), None)
+    promo = top_mod is not None and top_mod["score"] >= 4 and top_mod["score"] >= candidates[0]["score"]
+
+    if promo:
+        best = top_mod
+        stacked = []
+        rest = [c for c in candidates if c is not top_mod]
+        secondary = [c["name"] for c in rest if c["score"] >= 2 and best["score"] - c["score"] <= 1][:2]
+    else:
+        non_modifier = [c for c in candidates if not c["modifier"]]
+        modifiers = [c for c in candidates if c["modifier"]]
+        pool = non_modifier or modifiers
+        best = pool[0]
+        stacked = modifiers if non_modifier else []
+        secondary = [
+            c["name"]
+            for c in pool[1:]
+            if c["score"] >= 2 and best["score"] - c["score"] <= 1
+        ][:2]
+        secondary += [f"{c['name']}（叠加）" for c in stacked[:1]]
+
     evidence = "、".join((best["alias_hits"] + best["kw_hits"])[:5]) or "子类型命中"
-    return {
+    result = {
         "primary": f"{best['name']}（{best['id']}）",
         "secondary": "、".join(secondary) or "无",
         "evidence": evidence,
         "ranking": candidates[:5],
     }
+    if stacked:
+        result["note"] = (
+            f"命中修饰类型 {stacked[0]['id']}：它只定文风与性场面，场景与世界观仍取 {best['id']}；"
+            f"只加载 {best['id']} 的 style，{stacked[0]['id']} 只取三件套与器官词。"
+        )
+    return result
 
 
 def main(argv: list[str]) -> int:
@@ -186,6 +243,8 @@ def main(argv: list[str]) -> int:
         result = match_text(text, genres)
         print(f"输入：{text}")
         print(f"主类型：{result['primary']}｜副类型：{result['secondary']}｜依据：{result['evidence']}")
+        if result.get("note"):
+            print(f"注意：{result['note']}")
         print("候选：")
         for row in result["ranking"]:
             print(

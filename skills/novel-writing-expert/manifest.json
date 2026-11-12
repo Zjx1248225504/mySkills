@@ -11,7 +11,8 @@
     "personaTemplate": "你是一位擅长创作{name}小说的专家。请按照以下要求创作：",
     "idPattern": "^[a-z][a-z0-9-]*$",
     "presetPath": "presets/{id}.md",
-    "stylePath": "styles/{id}.md"
+    "stylePath": "styles/{id}.md",
+    "modifierGenres": "带 modifier: true 的类型只管文风与性场面、不管时代与世界观；命中后作为叠加层，不抢主类型。"
   },
   "genres": [
     {
@@ -84,12 +85,13 @@
       "id": "erotic-crime",
       "name": "犯罪情色",
       "enabled": true,
+      "modifier": true,
       "persona": "你是一位擅长创作犯罪情色小说的专家。请按照以下要求创作：",
       "preset": "presets/erotic-crime.md",
       "style": "styles/erotic-crime.md",
       "aliases": ["犯罪情色", "情色", "色情", "官能", "艳尸"],
-      "keywords": ["奸杀", "尸奸", "偷情", "出轨", "内衣", "丝袜", "裸体", "乳房", "小穴", "乳尖", "高潮", "射精", "交合", "性爱", "前戏", "潮吹"],
-      "subgenres": ["都市情色", "奸杀犯罪", "艳尸流", "官能悬疑", "出轨偷情"]
+      "keywords": ["奸杀", "尸奸", "偷情", "出轨", "强取豪夺", "内衣", "丝袜", "肚兜", "里衣", "裸体", "乳房", "小穴", "乳尖", "高潮", "射精", "交合", "性爱", "前戏"],
+      "subgenres": ["奸杀犯罪", "艳尸流", "官能悬疑", "强取豪夺", "偷情出轨"]
     },
     {
       "id": "fantasy",
@@ -147,6 +149,16 @@
       "primary": "suspense",
       "secondary": ["crime"],
       "note": "刑侦/罪案悬疑：悬疑决定信息差与谜题结构，犯罪提供程序细节与法理张力。"
+    },
+    {
+      "primary": "erotic-crime",
+      "secondary": ["xianxia"],
+      "note": "玄幻/仙侠情色：情色定文风与身体细度，仙侠只提供境界与场景名物；器官词仍用直白词，不加设定解说。"
+    },
+    {
+      "primary": "erotic-crime",
+      "secondary": ["historical"],
+      "note": "古风情色：情色定文风与句式，历史架空只提供服制、称谓与门墙规矩；不用文言腔。"
     },
     {
       "primary": "crime",
