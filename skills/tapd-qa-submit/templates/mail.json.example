@@ -1,0 +1,9 @@
+{
+  "host": "",
+  "port": 993,
+  "user": "you@yourdomain.com",
+  "password": "",
+  "folder": "",
+  "to": "测试部 <qa@yourdomain.com>",
+  "cc": "产品部 <pd@yourdomain.com>,技术部 <tech@yourdomain.com>"
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>提测-{{题目}}</title>
+<style>
+  body { margin: 0; padding: 24px; background: #fff; }
+  a { color: #0d68ff; }
+</style>
+</head>
+<body>
+<!--
+  提测文案模板（16 行，顺序不可变）
+  占位符与行名一致；{{需求文档名称}} / {{需求文档链接}} 分别对应最后一行两段内容。
+  用法：替换占位符 → 用浏览器打开 → 点「复制表格」（或 Ctrl+A → Ctrl+C）→ 粘到阿里云邮箱正文。
+-->
+<div style="margin-bottom:10px;font:14px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
+  <button id="qa-copy-btn" style="padding:6px 16px;border:0;border-radius:4px;background:#0d68ff;color:#fff;font-size:14px;cursor:pointer;">复制表格</button>
+  <span id="qa-copy-tip" style="margin-left:10px;color:#0a8f4a;font-size:13px;"></span>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('qa-copy-btn');
+  var tip = document.getElementById('qa-copy-tip');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var table = document.querySelector('table');
+    if (!table) return;
+    var html = table.outerHTML;
+    var plain = table.innerText;
+    function done(msg) { tip.textContent = msg; setTimeout(function () { tip.textContent = ''; }, 3000); }
+    try {
+      var item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([plain], { type: 'text/plain' })
+      });
+      navigator.clipboard.write([item]).then(function () { done('已复制，去邮件里 Ctrl+V'); },
+        function () { legacy(); });
+    } catch (e) { legacy(); }
+    function legacy() {
+      try {
+        var range = document.createRange();
+        range.selectNode(table);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand('copy');
+        sel.removeAllRanges();
+        done('已复制（兼容模式）');
+      } catch (e2) { done('复制失败，请手动 Ctrl+A / Ctrl+C'); }
+    }
+  });
+})();
+</script>
+<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;line-height:1.6;color:#1f2329;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;width:130px;white-space:nowrap;vertical-align:top;">需求方</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{需求方}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">需求名称</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{需求名称}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">提测日期</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{提测日期}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">开发分支</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{开发分支}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">提测分支</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{提测分支}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">是否自测通过</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{是否自测通过}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">接口文档地址</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{接口文档地址}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">特殊hosts配置</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{特殊hosts配置}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">数据库改动</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{数据库改动}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">新增crontab</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{新增crontab}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">nginx配置变动</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{nginx配置变动}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">实现功能</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{实现功能}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">开发备注</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{开发备注}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">开发人员</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{开发人员}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">是否已实现全部需求</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{是否已实现全部需求}}</td>
+  </tr>
+  <tr>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;background:#f7f8fa;white-space:nowrap;vertical-align:top;">需求文档</td>
+    <td style="border:1px solid #d0d3d9;padding:6px 10px;vertical-align:top;">{{需求文档名称}}<br><a href="{{需求文档链接}}">{{需求文档链接}}</a></td>
+  </tr>
+</table>
+</body>
+</html>
