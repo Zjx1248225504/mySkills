@@ -26,6 +26,7 @@ my-skills/
 │   ├── tapd-bugfix-workflow/        # [自有] TAPD 缺陷修复标准流程
 │   ├── tapd-bug-auto-fix/           # [自有] TAPD 缺陷全自动修复
 │   ├── watermark/                   # [自有] 图片批量水印
+│   ├── character-image-to-profile/  # [自有] 人物图转人物设定（v1.0.0）
 │   ├── autonomous-game-builder/     # [第三方] 一句话创意 → 可玩游戏的自治开发（HF-code/skills）
 │   ├── fsflow-standalone/           # [自有] fullstackflow 的无插件通用入口（8 Phase 工作流）
 │   └── content-blocks/              # [半成品] 内容创作积木（仅 .pyc 残留，无 SKILL.md）
@@ -135,7 +136,7 @@ my-skills/
 
 ---
 
-### 2.2 仓库自有目录（10 个 + 1 个半成品）
+### 2.2 仓库自有目录（11 个 + 1 个半成品）
 
 #### content-compliance-rewriter · v2.0.0
 
@@ -226,6 +227,18 @@ my-skills/
 - 脚本不依赖插件环境变量（全库 `process.env.CLAUDE_PLUGIN_ROOT` 零命中），因此无需改上游代码：所有命令按 `<FSFLOW_ROOT>/scripts/...` 绝对路径执行即可。
 - 6 个 Agent 以**目录 junction** 挂在 `~/.agents/agents`（`plugins/fsflow/agents/` 整体直链）：`requirement-analyst` / `task-planner` / `fullstack-developer` / `code-reviewer` / `test-engineer` / `release-assistant`。
 
+#### character-image-to-profile · v1.0.0
+
+把人物图片转成小说可用的**文字版人物设定卡**：虚构姓名、性别、年龄、身高、发型、气质、容貌、详细衣着、身材逐项成行，末尾附一行可直接入稿的「外貌特征/穿着打扮」描写。
+
+- 形态：纯文档型（`SKILL.md` + `references/` + `assets/`），零脚本零依赖，靠 Agent 内置读图能力（`read_file` 支持 jpg/png/webp/gif）完成视觉理解。
+- 流程：逐图按固定顺序观察（整体比例 → 头面 → 上身 → 下身 → 鞋包饰 → 姿态）→ 定气质族取名 → 填九字段 → 合成描写行 → 一致性自检 → 输出并询问保存。
+- 命名：`references/name-bank.md` 按 8 个气质族（清冷 / 温婉 / 明艳 / 飒爽 / 书卷 / 娇憨 / 少年感 / 成熟）给姓与名用字，规则含声调错落、避谐音、避知名专名、同批与既有角色去重。
+- 默认只在对话输出，用户确认后追加到 `characters.md` 或指定路径；目标为 `.learnings/CHARACTERS.md` 时按该档案字段映射写入。
+- 支持单图单人、多图/整目录批量、同图多角色逐个编号。
+- 红线：不推断真实身份、不评价美丑、疑似未成年不写身材曲线、图中无据的细节不写。
+- 职责边界：不做图片编辑（`watermark`）、不写小说正文（`novel-writing-expert` / `webnovel-crafter`）。
+
 > 2026-11-11：`tapd-bugfix-workflow`、`tapd-bug-auto-fix`、`watermark` 原先是仓库根目录下的游离目录，已统一迁入 `skills/`，仓库不再保留任何根级技能目录。
 
 ---
@@ -288,6 +301,7 @@ F:\Develop\www\myTools\my-skills\skills\<skill>
 | `tapd-bugfix-workflow` | `skills/tapd-bugfix-workflow/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
 | `tapd-bug-auto-fix` | `skills/tapd-bug-auto-fix/` | — | — | — | 未链接 |
 | `watermark` | `skills/watermark/` | 📄 同名副本目录 | — | — | 副本，**未指向仓库** |
+| `character-image-to-profile` | `skills/character-image-to-profile/` | ✅ | ✅ | ✅ | 直链 |
 | `autonomous-game-builder` | `skills/autonomous-game-builder/` | ✅ | ✅ | ✅ | 直链（第三方原样引入） |
 | `fsflow-standalone` | `skills/fsflow-standalone/` | ✅ | ✅ | ✅ | 直链（无插件降级入口） |
 | fsflow 的 16 个子技能 | `skills/fullstackflow/plugins/fsflow/skills/*` | ✅ 16 项 | ✅ 16 项 | ✅ 16 项 | 直链（`harness-*` / `kb-*` / 规范类） |
