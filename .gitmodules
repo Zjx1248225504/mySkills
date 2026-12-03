@@ -10,3 +10,6 @@
 [submodule "skills/ui-ux-pro-max-skill"]
 	path = skills/ui-ux-pro-max-skill
 	url = https://github.com/jfxm-skills/ui-ux-pro-max-skill.git
+[submodule "skills/writing-dna-skill"]
+	path = skills/writing-dna-skill
+	url = https://github.com/larashero3-dotcom/writing-dna-skill
